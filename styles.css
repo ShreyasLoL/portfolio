@@ -109,10 +109,11 @@
 
   /* ---- Motion ---- */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-theme: cubic-bezier(0.37, 0, 0.63, 1);
   --dur-press: 120ms;
   --dur-hover: 200ms;
   --dur-reveal: 300ms;
-  --dur-theme: 600ms;
+  --dur-theme: 800ms;
   --stagger: 40ms;
 
   /* ---- Light palette (default) ---- */
@@ -121,14 +122,6 @@
   --color-secondary: #5E5D59;
   --color-text: #111110;
   --color-accent: #2F6F62;
-
-  /* ---- Theme toggle morph state (light: sun) ---- */
-  --toggle-rot: 0deg;
-  --toggle-core-scale: 1;
-  --toggle-rays-transform: scale(1) rotate(0deg);
-  --toggle-rays-opacity: 1;
-  --toggle-rays-opacity-delay: 0s;
-  --toggle-mask-transform: translate(20px, -20px);
 
   /* Native UI (scrollbars, form controls, overscroll) follows the theme. */
   color-scheme: light;
@@ -142,12 +135,6 @@
     --color-secondary: #8A8A87;
     --color-text: #F0EFEC;
     --color-accent: #5FB3A0;
-    --toggle-rot: 40deg;
-    --toggle-core-scale: 1.35;
-    --toggle-rays-transform: scale(0) rotate(-90deg);
-    --toggle-rays-opacity: 0;
-    --toggle-rays-opacity-delay: calc(var(--dur-theme) * 0.6);
-    --toggle-mask-transform: translate(0, 0);
     color-scheme: dark;
   }
 }
@@ -158,12 +145,6 @@
   --color-secondary: #8A8A87;
   --color-text: #F0EFEC;
   --color-accent: #5FB3A0;
-  --toggle-rot: 40deg;
-  --toggle-core-scale: 1.35;
-  --toggle-rays-transform: scale(0) rotate(-90deg);
-  --toggle-rays-opacity: 0;
-  --toggle-rays-opacity-delay: calc(var(--dur-theme) * 0.6);
-  --toggle-mask-transform: translate(0, 0);
   color-scheme: dark;
 }
 
@@ -173,12 +154,6 @@
   --color-secondary: #5E5D59;
   --color-text: #111110;
   --color-accent: #2F6F62;
-  --toggle-rot: 0deg;
-  --toggle-core-scale: 1;
-  --toggle-rays-transform: scale(1) rotate(0deg);
-  --toggle-rays-opacity: 1;
-  --toggle-rays-opacity-delay: 0s;
-  --toggle-mask-transform: translate(20px, -20px);
   color-scheme: light;
 }
 
@@ -251,6 +226,10 @@ button,
    View Transitions (theme switch)
    ============================================================ */
 
+::view-transition-group(root) {
+  animation: none;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -264,15 +243,32 @@ button,
 
 ::view-transition-new(root) {
   z-index: 9999;
+  will-change: clip-path;
 }
 
 /* To dark: old (light) layer on top, collapses into the toggle. */
-.theme-transition-dark::view-transition-old(root) {
+:root[data-theme="dark"]::view-transition-old(root) {
   z-index: 9999;
+  will-change: clip-path;
 }
 
-.theme-transition-dark::view-transition-new(root) {
+:root[data-theme="dark"]::view-transition-new(root) {
   z-index: 1;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"]::view-transition-old(root),
+  ::view-transition-old(root) {
+    z-index: 1;
+    will-change: auto;
+  }
+
+  :root[data-theme="dark"]::view-transition-new(root),
+  ::view-transition-new(root) {
+    z-index: 9999;
+    will-change: opacity;
+  }
 }
 
 /* The toggle is captured as its own layer, painted above both root
@@ -297,12 +293,6 @@ button,
   mix-blend-mode: normal;
 }
 
-/* While switching, disable transitions so they don't fight the snapshot, except on toggle icon */
-html.theme-switching,
-html.theme-switching *:not(.theme-toggle):not(.theme-toggle *) {
-  transition: none !important;
-}
-
 /* ---- Theme Toggle ---- */
 
 .theme-toggle {
@@ -310,6 +300,7 @@ html.theme-switching *:not(.theme-toggle):not(.theme-toggle *) {
   top: calc((var(--height-topbar) - 44px) / 2);
   right: 24px;
   z-index: 100;
+  contain: layout style;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -325,7 +316,7 @@ html.theme-switching *:not(.theme-toggle):not(.theme-toggle *) {
   pointer-events: auto;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .theme-toggle:hover {
     color: var(--color-accent);
   }
@@ -344,46 +335,88 @@ html.theme-switching *:not(.theme-toggle):not(.theme-toggle *) {
   outline-offset: 2px;
 }
 
-/* Sun/Moon icon morph (--dur-theme) split from hover scale (--dur-hover). */
+/* Sun/Moon icon morph (completes inside --dur-theme) split from hover scale (--dur-hover). */
 .theme-toggle svg {
   transform-origin: center;
-  rotate: var(--toggle-rot);
+  rotate: 0deg;
   scale: 1;
-  transition: rotate var(--dur-theme) var(--ease),
+  transition: rotate 700ms var(--ease-theme),
               scale var(--dur-hover) var(--ease);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .theme-toggle:hover svg {
     scale: 1.08;
   }
 }
 
-/* fill-box + center: the rays group's box is centered on the core (12,12),
-   so scaling it pulls every ray toward / pushes it away from the core. */
+/* Explicit viewBox centers avoid SVG fill-box layout bbox queries during morph. */
 .theme-toggle .sun-core,
-.theme-toggle .sun-rays,
+.theme-toggle .sun-rays {
+  transform-origin: 12px 12px;
+}
+
 .theme-toggle .moon-mask {
-  transform-box: fill-box;
-  transform-origin: center;
+  transform-origin: 15px 9px;
 }
 
 .theme-toggle .sun-core {
-  transform: scale(var(--toggle-core-scale));
-  transition: transform var(--dur-theme) var(--ease) calc(var(--dur-theme) * 0.1);
+  transform: scale(1);
+  transition: transform 640ms var(--ease-theme) 40ms;
 }
 
-/* To light: rays appear immediately; to dark: fade only as they retract. */
 .theme-toggle .sun-rays {
-  transform: var(--toggle-rays-transform);
-  opacity: var(--toggle-rays-opacity);
-  transition: transform var(--dur-theme) var(--ease),
-              opacity calc(var(--dur-theme) * 0.4) var(--ease) var(--toggle-rays-opacity-delay);
+  transform: scale(1) rotate(0deg);
+  opacity: 1;
+  transition: transform 620ms var(--ease-theme) 80ms,
+              opacity 420ms var(--ease-theme) 60ms;
 }
 
 .theme-toggle .moon-mask {
-  transform: var(--toggle-mask-transform);
-  transition: transform var(--dur-theme) var(--ease) calc(var(--dur-theme) / 6);
+  transform: translate(16px, -16px);
+  transition: transform 500ms var(--ease-theme) 0ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle svg {
+    rotate: 40deg;
+  }
+
+  :root:not([data-theme="light"]) .theme-toggle .sun-core {
+    transform: scale(1.35);
+  }
+
+  :root:not([data-theme="light"]) .theme-toggle .sun-rays {
+    transform: scale(0.6) rotate(-45deg);
+    opacity: 0;
+    transition: transform 360ms var(--ease-theme) 0ms,
+                opacity 240ms var(--ease-theme) 0ms;
+  }
+
+  :root:not([data-theme="light"]) .theme-toggle .moon-mask {
+    transform: translate(0, 0);
+    transition: transform 640ms var(--ease-theme) 60ms;
+  }
+}
+
+:root[data-theme="dark"] .theme-toggle svg {
+  rotate: 40deg;
+}
+
+:root[data-theme="dark"] .theme-toggle .sun-core {
+  transform: scale(1.35);
+}
+
+:root[data-theme="dark"] .theme-toggle .sun-rays {
+  transform: scale(0.6) rotate(-45deg);
+  opacity: 0;
+  transition: transform 360ms var(--ease-theme) 0ms,
+              opacity 240ms var(--ease-theme) 0ms;
+}
+
+:root[data-theme="dark"] .theme-toggle .moon-mask {
+  transform: translate(0, 0);
+  transition: transform 640ms var(--ease-theme) 60ms;
 }
 
 /* ============================================================
@@ -1174,6 +1207,7 @@ a.minor-row:active {
 }
 
 .contrib-scroll {
+  contain: layout style;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
