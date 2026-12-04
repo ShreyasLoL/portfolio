@@ -376,7 +376,7 @@
     if (index < tabs.length - 1) {
       var nextName = tabLabel(tabs[index + 1]);
       nextBtn.hidden = false;
-      nextBtn.textContent = 'next: ' + nextName + ' \u2192';
+      nextBtn.textContent = nextName + ' \u2192';
       nextBtn.setAttribute('aria-label', 'Next project: ' + nextName);
     } else {
       nextBtn.hidden = true;
