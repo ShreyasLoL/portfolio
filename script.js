@@ -70,12 +70,160 @@
     }
   });
 
+  /* ---- Self-hosted button-sounds sprites for theme switch ---- */
+  var SOUND_URLS = {
+    light: 'assets/sounds/synth-on.mp3',
+    dark: 'assets/sounds/synth-off.mp3'
+  };
+  var SOUND_VOLUME = 0.45;
+  var SAMPLE_COUNT = 8;
+
+  var audioCtx = null;
+  var bufferPromises = {};
+  var decodedBuffers = {};
+  var lastSamples = { light: 0, dark: 0 };
+  var pointerTriggered = false;
+  var pointerResetTimer = 0;
+
+  function getAudioContext() {
+    if (audioCtx) return audioCtx;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try {
+      audioCtx = new Ctx();
+    } catch (e) {
+      return null;
+    }
+    return audioCtx;
+  }
+
+  function loadSoundBuffer(key) {
+    if (decodedBuffers[key]) return Promise.resolve(decodedBuffers[key]);
+    if (bufferPromises[key]) return bufferPromises[key];
+
+    var ctx = getAudioContext();
+    var url = SOUND_URLS[key];
+    if (!ctx || !url || !window.fetch) return Promise.resolve(null);
+
+    bufferPromises[key] = fetch(url)
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.arrayBuffer();
+      })
+      .then(function (arr) {
+        return ctx.decodeAudioData(arr);
+      })
+      .then(function (buf) {
+        decodedBuffers[key] = buf;
+        return buf;
+      })
+      .catch(function () {
+        delete bufferPromises[key];
+        return null;
+      });
+
+    return bufferPromises[key];
+  }
+
+  function preloadThemeSounds() {
+    loadSoundBuffer('light');
+    loadSoundBuffer('dark');
+  }
+
+  function pickSampleIndex(key) {
+    var prev = lastSamples[key] || 0;
+    var k = Math.floor(Math.random() * SAMPLE_COUNT) + 1;
+    if (k === prev) {
+      k = (k % SAMPLE_COUNT) + 1;
+    }
+    lastSamples[key] = k;
+    return k;
+  }
+
+  function startSpriteSlice(ctx, buf, offsetSec, durationSec) {
+    if (!buf) return;
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(SOUND_VOLUME, ctx.currentTime);
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(ctx.currentTime, offsetSec, durationSec);
+  }
+
+  function playSprite(key, mode, sampleIdx) {
+    var ctx = getAudioContext();
+    if (!ctx) return;
+
+    var offsetSec = mode === 'release' ? sampleIdx + 0.2 : sampleIdx;
+    var durationSec = mode === 'press' ? 0.19 : (mode === 'release' ? 0.79 : 0.99);
+
+    try {
+      var ready = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
+      var bufReady = loadSoundBuffer(key);
+      Promise.all([ready, bufReady])
+        .then(function (results) {
+          try {
+            startSpriteSlice(ctx, results[1], offsetSec, durationSec);
+          } catch (e) {}
+        })
+        .catch(function () {});
+    } catch (e) {
+      // Audio unavailable — never block theme toggle.
+    }
+  }
+
+  toggle.addEventListener('pointerenter', preloadThemeSounds);
+  toggle.addEventListener('focus', preloadThemeSounds);
+
+  toggle.addEventListener('pointerdown', function (e) {
+    if (isSwitching) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    var sampleIdx = pickSampleIndex(next);
+
+    if (pointerResetTimer) {
+      clearTimeout(pointerResetTimer);
+      pointerResetTimer = 0;
+    }
+    pointerTriggered = true;
+
+    playSprite(next, 'press', sampleIdx);
+
+    var released = false;
+    function onPointerEnd() {
+      if (released) return;
+      released = true;
+      window.removeEventListener('pointerup', onPointerEnd);
+      window.removeEventListener('pointercancel', onPointerEnd);
+      playSprite(next, 'release', sampleIdx);
+      pointerResetTimer = setTimeout(function () {
+        pointerTriggered = false;
+        pointerResetTimer = 0;
+      }, 50);
+    }
+
+    window.addEventListener('pointerup', onPointerEnd);
+    window.addEventListener('pointercancel', onPointerEnd);
+  });
+
   toggle.addEventListener('click', function () {
     // Ignore clicks while a switch is running: a second startViewTransition
     // would skip the current one (instant jump) and race its cleanup.
     if (isSwitching) return;
 
     var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+
+    if (pointerTriggered) {
+      pointerTriggered = false;
+      if (pointerResetTimer) {
+        clearTimeout(pointerResetTimer);
+        pointerResetTimer = 0;
+      }
+    } else {
+      playSprite(next, 'full', pickSampleIndex(next));
+    }
 
     // No View Transitions or reduced motion — instant switch.
     if (!document.startViewTransition || prefersReducedMotion.matches) {
