@@ -440,6 +440,7 @@
 
     moveUnderline(tab, false);
     updatePager(tabs.indexOf(tab));
+    syncRailSelection(tabs.indexOf(tab), false);
     if (moveFocus) tab.focus();
   }
 
@@ -499,11 +500,124 @@
     });
   });
 
-  window.addEventListener('resize', function () { moveUnderline(activeTab, true); }, { passive: true });
+  window.addEventListener('resize', function () {
+    moveUnderline(activeTab, true);
+    moveRailDot(tabs.indexOf(activeTab), true);
+    updateRail();
+  }, { passive: true });
   moveUnderline(activeTab, true);
 
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { moveUnderline(activeTab, true); });
+    document.fonts.ready.then(function () {
+      moveUnderline(activeTab, true);
+      moveRailDot(tabs.indexOf(activeTab), true);
+      updateRail();
+    });
+  }
+
+  /* ---- Option A: quiet scroll-linked left-margin project rail ---- */
+  var workSection = document.getElementById('work');
+  var rail = null;
+  var railDot = null;
+  var railBtns = [];
+  var railFrame = 0;
+  var lastRailP = '';
+  var lastRailActive = null;
+
+  function moveRailDot(index, instant) {
+    if (!rail || !railDot || window.innerWidth < 1200) return;
+    var btn = railBtns[index];
+    if (!btn || !btn.offsetHeight) return;
+    if (instant) rail.classList.remove('is-ready');
+    railDot.style.setProperty('--rail-dot-y', (btn.offsetTop + btn.offsetHeight / 2) + 'px');
+    if (instant) {
+      void railDot.offsetHeight;
+      rail.classList.add('is-ready');
+    }
+  }
+
+  function syncRailSelection(index, instant) {
+    if (!rail) return;
+    railBtns.forEach(function (btn, i) {
+      if (i === index) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
+    moveRailDot(index, instant);
+  }
+
+  function updateRail() {
+    railFrame = 0;
+    if (!rail) return;
+    var railP = 0;
+    if (window.innerWidth >= 1200) {
+      var topbarH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--height-topbar')) || 80;
+      var tablistRect = tablist.getBoundingClientRect();
+      var panelsRect = panels.getBoundingClientRect();
+      var enterP = Math.max(0, Math.min(1, (topbarH - tablistRect.top) / 64));
+      var exitP = Math.max(0, Math.min(1, (panelsRect.bottom - (topbarH + 140)) / 120));
+      railP = prefersReducedMotion.matches
+        ? (enterP >= 0.5 && exitP >= 0.5 ? 1 : 0)
+        : Math.min(enterP, exitP);
+    }
+    var pStr = railP.toFixed(3);
+    if (pStr !== lastRailP) {
+      lastRailP = pStr;
+      rail.style.setProperty('--rail-p', pStr);
+    }
+    var isActive = railP >= 0.5;
+    if (isActive !== lastRailActive) {
+      lastRailActive = isActive;
+      rail.classList.toggle('is-active', isActive);
+      rail.setAttribute('aria-hidden', String(!isActive));
+      railBtns.forEach(function (btn) {
+        btn.tabIndex = isActive ? 0 : -1;
+      });
+    }
+  }
+
+  function scheduleRailUpdate() {
+    if (!railFrame) {
+      railFrame = window.requestAnimationFrame(updateRail);
+    }
+  }
+
+  if (workSection) {
+    rail = document.createElement('nav');
+    rail.className = 'work-rail';
+    rail.setAttribute('aria-label', 'Project quick switcher');
+    rail.setAttribute('aria-hidden', 'true');
+
+    railDot = document.createElement('span');
+    railDot.className = 'work-rail-dot';
+    railDot.setAttribute('aria-hidden', 'true');
+    rail.appendChild(railDot);
+
+    tabs.forEach(function (tab, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'work-rail-btn';
+      btn.tabIndex = -1;
+      var bars = tab.querySelector('.redacted-bars');
+      if (bars) {
+        btn.classList.add('work-rail-btn--redacted');
+        btn.setAttribute('aria-label', 'Redacted');
+        btn.appendChild(bars.cloneNode(true));
+      } else {
+        btn.textContent = tab.textContent.trim();
+      }
+      btn.addEventListener('click', function () {
+        setTab(tabs[idx], false);
+        scrollWorkIntoView(panels, 8);
+      });
+      railBtns.push(btn);
+      rail.appendChild(btn);
+    });
+
+    (workMajor || workSection).appendChild(rail);
+    syncRailSelection(tabs.indexOf(activeTab), true);
+    updateRail();
+    window.addEventListener('scroll', scheduleRailUpdate, { passive: true });
+    window.addEventListener('load', updateRail, { passive: true });
   }
 
   panels.querySelectorAll('.work-link[data-url]').forEach(function (link) {

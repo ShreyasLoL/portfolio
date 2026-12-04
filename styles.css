@@ -1111,6 +1111,91 @@ html.is-past-hero .topbar nav {
   transform: translateY(1px);
 }
 
+.work-rail {
+  position: fixed;
+  top: calc(var(--height-topbar) + var(--space-4));
+  right: calc(50% + var(--width-column) / 2 + 36px);
+  width: 104px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  opacity: var(--rail-p, 0);
+  transform: translateX(calc((1 - var(--rail-p, 0)) * -10px));
+  pointer-events: none;
+}
+
+.work-rail.is-active {
+  pointer-events: auto;
+}
+
+.work-rail-dot {
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  transform: translateY(var(--rail-dot-y, 0px));
+  transition: none;
+  pointer-events: none;
+}
+
+.work-rail.is-ready .work-rail-dot {
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.work-rail-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 0 4px 14px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--size-meta);
+  color: var(--color-secondary);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease),
+              transform var(--dur-press) var(--ease);
+}
+
+.work-rail-btn[aria-current="true"] {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) {
+  .work-rail-btn:hover {
+    color: var(--color-accent);
+  }
+}
+
+.work-rail-btn:active {
+  transform: translateY(1px);
+}
+
+.work-rail-btn--redacted .redacted-bars {
+  width: 24px;
+  gap: 3px;
+}
+
+.work-rail-btn--redacted .redacted-bars span {
+  height: 2px;
+}
+
+.work-rail-btn--redacted .redacted-bars span:nth-child(2) { width: 80%; }
+.work-rail-btn--redacted .redacted-bars span:nth-child(3) { width: 60%; }
+
+@media (max-width: 1199px) {
+  .work-rail {
+    display: none;
+  }
+}
+
 .redacted-reveal {
   position: relative;
   display: flex;
@@ -1821,6 +1906,9 @@ a.minor-row:active {
   .work-media img,
   .work-link,
   .work-pager-btn,
+  .work-rail-dot,
+  .work-rail.is-ready .work-rail-dot,
+  .work-rail-btn,
   .redacted-bars,
   .redacted-copy,
   .minor-row,
@@ -1845,7 +1933,9 @@ a.minor-row:active {
   .work-tab:active,
   .work-link:active,
   .work-pager-btn:active,
+  .work-rail-btn:active,
   .return-link:active,
+  .work-rail,
   .connect-link:hover,
   .connect-link:focus-visible,
   .work-panels.is-enhanced .work-panel,
