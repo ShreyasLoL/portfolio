@@ -9,9 +9,7 @@
 
   var root = document.documentElement;
   var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var activeTransition = null;
-  var activeReveal = null;
-  var switchToken = 0;
+  var isSwitching = false;
 
   /** Read saved theme, falling back to null (system default). */
   function savedTheme() {
@@ -39,51 +37,22 @@
   }
 
   var themeColorMetas = document.querySelectorAll('meta[name="theme-color"]');
-  var cachedBg = {};
-  var toggleOrigin = null;
-  var colorTxEls = document.querySelectorAll('a, .work-tab, .minor-title');
 
-  function suppressColorTransitions(off) {
-    var val = off ? 'none' : '';
-    for (var i = 0; i < colorTxEls.length; i++) {
-      colorTxEls[i].style.transition = val;
-    }
-  }
-
-  function measureToggleOrigin() {
-    var rect = toggle.getBoundingClientRect();
-    var x = rect.left + rect.width / 2;
-    var y = rect.top + rect.height / 2;
-    var radius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    ) + 2;
-    toggleOrigin = { x: x, y: y, radius: radius };
-    return toggleOrigin;
-  }
-
-  window.addEventListener('resize', function () {
-    toggleOrigin = null;
-  }, { passive: true });
-
-  /** Point the browser chrome at the active --color-bg (cached per theme). */
-  function syncThemeColor(name) {
-    var key = name || effectiveTheme();
-    var bg = cachedBg[key];
-    if (!bg) {
-      bg = getComputedStyle(root).getPropertyValue('--color-bg').trim();
-      if (!bg) return;
-      cachedBg[key] = bg;
-    }
-    for (var i = 0; i < themeColorMetas.length; i++) {
-      themeColorMetas[i].setAttribute('content', bg);
-    }
+  /** Point the browser chrome at the active --color-bg (single source: CSS). */
+  function syncThemeColor() {
+    var bg = getComputedStyle(root).getPropertyValue('--color-bg').trim();
+    if (!bg) return;
+    themeColorMetas.forEach(function (meta) {
+      meta.setAttribute('content', bg);
+    });
   }
 
   /** Apply a theme by name ('light' | 'dark'). */
   function applyTheme(name) {
     root.setAttribute('data-theme', name);
-    syncThemeColor(name);
+    // Same tick as the attribute, so inside the View Transition callback the
+    // browser chrome switches with the page.
+    syncThemeColor();
   }
 
   // On load: apply saved preference, or sync current theme to meta.
@@ -196,9 +165,9 @@
         .then(function (results) {
           try {
             startSpriteSlice(ctx, results[1], offsetSec, durationSec);
-          } catch (e) {}
+          } catch (e) { }
         })
-        .catch(function () {});
+        .catch(function () { });
     } catch (e) {
       // Audio unavailable — never block theme toggle.
     }
@@ -208,6 +177,7 @@
   toggle.addEventListener('focus', preloadThemeSounds);
 
   toggle.addEventListener('pointerdown', function (e) {
+    if (isSwitching) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
 
     var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
@@ -239,8 +209,11 @@
   });
 
   toggle.addEventListener('click', function () {
+    // Ignore clicks while a switch is running: a second startViewTransition
+    // would skip the current one (instant jump) and race its cleanup.
+    if (isSwitching) return;
+
     var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
-    var toDark = next === 'dark';
 
     if (pointerTriggered) {
       pointerTriggered = false;
@@ -252,122 +225,67 @@
       playSprite(next, 'full', pickSampleIndex(next));
     }
 
-    // No View Transitions support — instant switch.
-    if (!document.startViewTransition) {
+    // No View Transitions or reduced motion — instant switch.
+    if (!document.startViewTransition || prefersReducedMotion.matches) {
       applyTheme(next);
       saveTheme(next);
       return;
     }
 
-    // Interrupt any active transition cleanly so rapid toggles reverse immediately.
-    if (activeReveal) {
-      try { activeReveal.cancel(); } catch (e) {}
-      activeReveal = null;
-    }
-    if (activeTransition) {
-      try { activeTransition.skipTransition(); } catch (e) {}
-      activeTransition = null;
-    }
+    isSwitching = true;
+    var toDark = next === 'dark';
 
-    var token = ++switchToken;
-    var saveTimer = 0;
+    // Toggle button center is the origin light spreads from / is pulled into.
+    var rect = toggle.getBoundingClientRect();
+    var x = rect.left + rect.width / 2;
+    var y = rect.top + rect.height / 2;
+    var radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
 
-    // Suppress color transitions strictly on ~18 interactive text elements across the snapshot.
-    suppressColorTransitions(true);
+    var atButton = 'circle(0px at ' + x + 'px ' + y + 'px)';
+    var fullPage = 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)';
 
-    if (prefersReducedMotion.matches) {
-      var fadeTransition = document.startViewTransition(function () {
-        root.setAttribute('data-theme', next);
-      });
-      activeTransition = fadeTransition;
+    // Both classes must be on <html> before the snapshot is taken so the
+    // z-index order is correct from the first frame.
+    root.classList.add('theme-switching');
+    root.classList.toggle('theme-transition-dark', toDark);
 
-      fadeTransition.ready
-        .then(function () {
-          if (token !== switchToken) return;
-          activeReveal = root.animate(
-            { opacity: [0, 1] },
-            {
-              duration: 260,
-              easing: 'cubic-bezier(0.37, 0, 0.63, 1)',
-              fill: 'forwards',
-              pseudoElement: '::view-transition-new(root)'
-            }
-          );
-          requestAnimationFrame(function () {
-            if (token === switchToken) suppressColorTransitions(false);
-          });
-          saveTimer = setTimeout(function () {
-            saveTheme(next);
-          }, 60);
-        })
-        .catch(function () {});
-
-      function cleanupFade() {
-        if (token !== switchToken) return;
-        if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
-        suppressColorTransitions(false);
-        saveTheme(next);
-        syncThemeColor(next);
-        if (activeReveal) {
-          try { activeReveal.cancel(); } catch (e) {}
-          activeReveal = null;
-        }
-        activeTransition = null;
-      }
-
-      fadeTransition.finished.then(cleanupFade, cleanupFade);
-      return;
-    }
-
-    var origin = toggleOrigin || measureToggleOrigin();
-    var atButton = 'circle(0px at ' + origin.x + 'px ' + origin.y + 'px)';
-    var fullPage = 'circle(' + origin.radius.toFixed(2) + 'px at ' + origin.x + 'px ' + origin.y + 'px)';
-
-    // Mutate only data-theme inside the snapshot callback — zero <html> class churn
-    // and zero synchronous layout/style/IO work during frame 0.
     var transition = document.startViewTransition(function () {
-      root.setAttribute('data-theme', next);
+      applyTheme(next);
+      saveTheme(next);
     });
-    activeTransition = transition;
+
+    var reveal = null;
 
     transition.ready
       .then(function () {
-        if (token !== switchToken) return;
-        // Unified 800ms easeInOutSine across both directions: smooth on 144Hz and 60Hz,
-        // synchronized with the 790ms synth-on / synth-off sprite tail.
-        activeReveal = root.animate(
+        // To light: new layer spreads outward from the button like rays.
+        // To dark: old (light) layer on top is pulled back into the button.
+        // fill: 'forwards' holds the end frame until the pseudo tree is torn down.
+        reveal = root.animate(
           { clipPath: toDark ? [fullPage, atButton] : [atButton, fullPage] },
           {
-            duration: 800,
-            easing: 'cubic-bezier(0.37, 0, 0.63, 1)',
+            duration: 600,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'forwards',
             pseudoElement: toDark
               ? '::view-transition-old(root)'
               : '::view-transition-new(root)'
           }
         );
-        requestAnimationFrame(function () {
-          if (token === switchToken) suppressColorTransitions(false);
-        });
-        saveTimer = setTimeout(function () {
-          saveTheme(next);
-        }, 60);
       })
-      .catch(function () {});
+      .catch(function () { });
 
     function cleanup() {
-      if (token !== switchToken) return;
-      if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
-      suppressColorTransitions(false);
-      saveTheme(next);
-      syncThemeColor(next);
       // Cancel the animation on cleanup so fill: forwards does not leak
       // onto pseudo-elements of subsequent transitions.
-      if (activeReveal) {
-        try { activeReveal.cancel(); } catch (e) {}
-        activeReveal = null;
+      if (reveal) {
+        reveal.cancel();
       }
-      activeTransition = null;
+      root.classList.remove('theme-switching', 'theme-transition-dark');
+      isSwitching = false;
     }
 
     transition.finished.then(cleanup, cleanup);
@@ -529,6 +447,19 @@
     link.hidden = false;
   });
 
+  panels.querySelectorAll('.work-media[data-url]').forEach(function (media) {
+    var url = media.getAttribute('data-url').trim();
+    if (!url) return;
+    var anchor = document.createElement('a');
+    anchor.className = 'work-media-link';
+    anchor.href = url;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    while (media.firstChild) anchor.appendChild(media.firstChild);
+    media.appendChild(anchor);
+    media.classList.add('is-linked');
+  });
+
   document.querySelectorAll('.minor-row').forEach(function (row) {
     var url = (row.getAttribute('data-url') || row.getAttribute('href') || '').trim();
     if (!url) return;
@@ -607,7 +538,7 @@
 })();
 
 /* Enable :active press states on iOS Safari without blocking scroll. */
-document.addEventListener('touchstart', function () {}, { passive: true });
+document.addEventListener('touchstart', function () { }, { passive: true });
 
 /* Heatmap integration point; repo highlighting is intentionally unimplemented. */
 window.highlightRepo = function highlightRepo(repo) {

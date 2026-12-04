@@ -108,40 +108,68 @@
       <section id="work" class="section" aria-labelledby="work-heading">
         <h2 id="work-heading" class="section-label">Work</h2>
         <div class="work-tablist" role="tablist" aria-label="Work projects" aria-orientation="horizontal">
-          <button id="work-tab-01" class="work-tab" type="button" role="tab" aria-selected="true" aria-controls="work-panel-01" tabindex="0" data-repo="">Project A</button>
-          <button id="work-tab-02" class="work-tab" type="button" role="tab" aria-selected="false" aria-controls="work-panel-02" tabindex="-1" data-repo="">Project B</button>
-          <button id="work-tab-03" class="work-tab" type="button" role="tab" aria-selected="false" aria-controls="work-panel-03" tabindex="-1" data-repo="">Project C</button>
+          <button id="work-tab-01" class="work-tab" type="button" role="tab" aria-selected="true" aria-controls="work-panel-01" tabindex="0" data-repo="ShreyasLoL/TeneT">TeneT</button>
+          <button id="work-tab-02" class="work-tab" type="button" role="tab" aria-selected="false" aria-controls="work-panel-02" tabindex="-1" data-repo="ShreyasLoL/Basalt">Basalt</button>
+          <button id="work-tab-03" class="work-tab" type="button" role="tab" aria-selected="false" aria-controls="work-panel-03" tabindex="-1" data-repo="ShreyasLoL/portfolio">This site</button>
           <button id="work-tab-04" class="work-tab work-tab--redacted" type="button" role="tab" aria-selected="false" aria-controls="work-panel-04" aria-label="Redacted" tabindex="-1" data-repo=""><span class="redacted-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
           <button id="work-tab-05" class="work-tab work-tab--redacted" type="button" role="tab" aria-selected="false" aria-controls="work-panel-05" aria-label="Redacted" tabindex="-1" data-repo=""><span class="redacted-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
           <span class="work-tab-underline" aria-hidden="true"></span>
         </div>
 
         <div class="work-panels">
-          <div id="work-panel-01" class="work-panel is-current" role="tabpanel" aria-labelledby="work-tab-01" tabindex="0" data-repo="">
-            <h3 class="work-title" data-placeholder>Project name</h3>
-            <p class="work-summary" data-placeholder>Two-line summary of what it does<br>and why it's interesting.</p>
-            <p class="work-meta" data-placeholder>type · year · status</p>
-            <div class="work-links">
-              <a class="work-link" data-url="" data-placeholder="GitHub URL" hidden>[github]</a>
-              <a class="work-link" data-url="" data-placeholder="site URL" hidden>[site]</a>
+          <div id="work-panel-01" class="work-panel is-current" role="tabpanel" aria-labelledby="work-tab-01" tabindex="0" data-repo="ShreyasLoL/TeneT">
+            <figure class="work-media" data-url="">
+              <img src="assets/tenet.jpg" alt="TeneT interface showing a black hole with accretion disk and command bar" width="1024" height="576" decoding="async">
+            </figure>
+            <h3 class="work-title">TeneT</h3>
+            <div class="work-bar">
+              <p class="work-meta">TypeScript · Next.js · 2026</p>
+              <div class="work-links">
+                <a class="work-link" href="https://github.com/ShreyasLoL/TeneT" target="_blank" rel="noopener noreferrer" data-url="https://github.com/ShreyasLoL/TeneT">[github]</a>
+                <a class="work-link" data-url="" data-placeholder="site URL" hidden>[site]</a>
+              </div>
+            </div>
+            <div class="work-body">
+              <p class="work-summary">A record of things done and things yet to be. One personal dashboard for academics, gym, gaming, and daily progress, built around a live black-hole stage and keyboard-first controls.</p>
+              <p class="work-summary work-summary--note" data-placeholder>Details and live link going up once the writeup is finished.</p>
             </div>
           </div>
-          <div id="work-panel-02" class="work-panel" role="tabpanel" aria-labelledby="work-tab-02" tabindex="0" data-repo="">
-            <h3 class="work-title" data-placeholder>Project name</h3>
-            <p class="work-summary" data-placeholder>Two-line summary of what it does<br>and why it's interesting.</p>
-            <p class="work-meta" data-placeholder>type · year · status</p>
-            <div class="work-links">
-              <a class="work-link" data-url="" data-placeholder="GitHub URL" hidden>[github]</a>
-              <a class="work-link" data-url="" data-placeholder="site URL" hidden>[site]</a>
+          <div id="work-panel-02" class="work-panel" role="tabpanel" aria-labelledby="work-tab-02" tabindex="0" data-repo="ShreyasLoL/Basalt">
+            <figure class="work-media work-media--placeholder" aria-label="Basalt UI preview in progress">
+              <span class="work-media-label">ui in progress</span>
+            </figure>
+            <h3 class="work-title">Basalt</h3>
+            <div class="work-bar">
+              <p class="work-meta">C++20 · simulation · 2026</p>
+              <div class="work-links">
+                <a class="work-link" href="https://github.com/ShreyasLoL/Basalt" target="_blank" rel="noopener noreferrer" data-url="https://github.com/ShreyasLoL/Basalt">[github]</a>
+                <a class="work-link" data-url="" data-placeholder="site URL" hidden>[site]</a>
+              </div>
+            </div>
+            <div class="work-body">
+              <p class="work-summary">A local-first C++20 market simulator and trading research engine. Runs an internal price-time priority matching book with limit and market orders, partial fills, and multi-instrument state.</p>
+              <p class="work-summary">Includes pre-trade risk checks with kill switches, causal backtesting, append-only event replay, SPSC vs. mutex latency benchmarks, and a local MCP interface. Does not place live orders.</p>
             </div>
           </div>
-          <div id="work-panel-03" class="work-panel" role="tabpanel" aria-labelledby="work-tab-03" tabindex="0" data-repo="">
-            <h3 class="work-title" data-placeholder>Project name</h3>
-            <p class="work-summary" data-placeholder>Two-line summary of what it does<br>and why it's interesting.</p>
-            <p class="work-meta" data-placeholder>type · year · status</p>
-            <div class="work-links">
-              <a class="work-link" data-url="" data-placeholder="GitHub URL" hidden>[github]</a>
-              <a class="work-link" data-url="" data-placeholder="site URL" hidden>[site]</a>
+          <div id="work-panel-03" class="work-panel" role="tabpanel" aria-labelledby="work-tab-03" tabindex="0" data-repo="ShreyasLoL/portfolio">
+            <figure class="work-media work-media--site" aria-hidden="true">
+              <div class="site-specimen">
+                <span class="site-specimen-nav">01 · 02 · 03<span class="site-specimen-dot"></span></span>
+                <span class="site-specimen-name">Shreyas</span>
+                <span class="site-specimen-quote">for what they're not saying.</span>
+                <span class="site-specimen-meta">Newsreader · JetBrains Mono · 5 tokens · 0 frameworks</span>
+              </div>
+            </figure>
+            <h3 class="work-title">This site</h3>
+            <div class="work-bar">
+              <p class="work-meta">HTML · CSS · JS · 2026</p>
+              <div class="work-links">
+                <a class="work-link" href="https://github.com/ShreyasLoL/portfolio" target="_blank" rel="noopener noreferrer" data-url="https://github.com/ShreyasLoL/portfolio">[github]</a>
+              </div>
+            </div>
+            <div class="work-body">
+              <p class="work-summary">You're looking at it. Plain HTML, CSS, and vanilla JavaScript with no framework, no bundler, and five color tokens.</p>
+              <p class="work-summary">Self-hosted variable fonts with matched fallback metrics, an interruptible View Transitions theme reveal synced to Web Audio sprites, and a custom GitHub contribution graph.</p>
             </div>
           </div>
           <div id="work-panel-04" class="work-panel work-panel--redacted" role="tabpanel" aria-labelledby="work-tab-04" tabindex="0" data-repo="">

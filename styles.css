@@ -856,7 +856,111 @@ html.is-past-hero .topbar nav {
               visibility 0s linear 0s;
 }
 
-.work-title,
+.work-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--color-divider);
+  overflow: hidden;
+  background-color: var(--color-bg);
+}
+
+.work-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform var(--dur-reveal) var(--ease);
+}
+
+.work-media-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-media.is-linked:hover img {
+    transform: scale(1.015);
+  }
+}
+
+.work-media--placeholder,
+.work-media--site {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+}
+
+.work-media-label {
+  font-family: var(--font-mono);
+  font-size: var(--size-meta);
+  color: var(--color-secondary);
+  letter-spacing: 0.04em;
+}
+
+.site-specimen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.site-specimen-nav {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--size-meta);
+  color: var(--color-secondary);
+}
+
+.site-specimen-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+}
+
+.site-specimen-name {
+  font-family: var(--font-body);
+  font-size: var(--size-name);
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+}
+
+.site-specimen-quote {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: var(--size-statement);
+  color: var(--color-secondary);
+}
+
+.site-specimen-meta {
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--size-meta);
+  color: var(--color-secondary);
+  text-wrap: pretty;
+}
+
+.work-title {
+  margin-bottom: var(--space-1);
+  font-size: var(--size-name);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
 .proof-title {
   margin-bottom: var(--space-1);
   font-size: var(--size-title);
@@ -864,9 +968,32 @@ html.is-past-hero .topbar nav {
   line-height: var(--leading-body);
 }
 
+.work-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.work-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 65ch;
+}
+
 .work-summary {
-  margin-bottom: var(--space-1);
+  margin-bottom: 0;
   text-wrap: pretty;
+}
+
+.work-summary--note {
+  color: var(--color-secondary);
+  font-style: italic;
 }
 
 .work-meta,
@@ -882,6 +1009,10 @@ html.is-past-hero .topbar nav {
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-2);
+}
+
+.work-bar .work-links {
+  margin-top: 0;
 }
 
 .work-link {
@@ -912,6 +1043,12 @@ html.is-past-hero .topbar nav {
   cursor: pointer;
 }
 
+.work-panel--redacted .redacted-reveal {
+  height: auto;
+  align-self: start;
+  padding-block: var(--space-2);
+}
+
 .redacted-bars {
   display: flex;
   flex-direction: column;
@@ -925,7 +1062,7 @@ html.is-past-hero .topbar nav {
   gap: var(--space-2);
   width: calc(var(--space-5) * 3);
   max-width: 100%;
-  height: 100%;
+  height: auto;
   padding-block: var(--space-1);
 }
 
@@ -1517,6 +1654,10 @@ a.minor-row:active {
     margin-bottom: calc(var(--space-3) + var(--space-3) + var(--space-2));
   }
 
+  .work-title {
+    font-size: clamp(22px, 6vw, 30px);
+  }
+
   .minor-row {
     flex-direction: column;
     align-items: flex-start;
@@ -1597,6 +1738,7 @@ a.minor-row:active {
   .work-tab-underline,
   .work-tablist.is-ready .work-tab-underline,
   .work-panels.is-enhanced .work-panel,
+  .work-media img,
   .work-link,
   .redacted-bars,
   .redacted-copy,
@@ -1626,6 +1768,7 @@ a.minor-row:active {
   .connect-link:focus-visible,
   .work-panels.is-enhanced .work-panel,
   .work-panels.is-enhanced .work-panel.is-current,
+  .work-media.is-linked:hover img,
   .minor-row:hover,
   .minor-row:focus-visible,
   .proof-row:hover,

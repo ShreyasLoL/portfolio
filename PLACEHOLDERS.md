@@ -4,29 +4,19 @@ Replace the marked text or empty URL fields in place. The redacted tabs and with
 
 ## Work
 
-Project 01:
+Tab 01 (`TeneT`):
 
-- Title: `Project name`
-- Summary: `Two-line summary of what it does and why it's interesting.`
-- Metadata: `type · year · status`
-- Optional GitHub URL: empty `data-url` field
-- Optional site URL: empty `data-url` field
+- Live site URL: empty `data-url` on `.work-media` and `[site]` `.work-link`
+- Writeup note (`Details and live link going up once the writeup is finished.`): replace once the public README / writeup is ready
 
-Project 02:
+Tab 02 (`Basalt`):
 
-- Title: `Project name`
-- Summary: `Two-line summary of what it does and why it's interesting.`
-- Metadata: `type · year · status`
-- Optional GitHub URL: empty `data-url` field
-- Optional site URL: empty `data-url` field
+- Media preview: `ui in progress` `.work-media--placeholder` (replace with screenshot once Basalt UI is rebuilt)
+- Optional live site URL: empty `data-url` field on `[site]` `.work-link`
 
-Project 03:
+Tab 03 (`This site`):
 
-- Title: `Project name`
-- Summary: `Two-line summary of what it does and why it's interesting.`
-- Metadata: `type · year · status`
-- Optional GitHub URL: empty `data-url` field
-- Optional site URL: empty `data-url` field
+- Complete; slides back as a major project is added above it.
 
 Redacted projects 01 and 02 have no placeholder copy. Their accessible label and `in progress` reveal are intentional.
 
