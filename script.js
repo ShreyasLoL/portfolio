@@ -502,7 +502,7 @@
 
   window.addEventListener('resize', function () {
     moveUnderline(activeTab, true);
-    moveRailDot(tabs.indexOf(activeTab), true);
+    if (window.innerWidth >= 1200) moveRailDot(tabs.indexOf(activeTab), true);
     updateRail();
   }, { passive: true });
   moveUnderline(activeTab, true);
@@ -510,19 +510,20 @@
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
       moveUnderline(activeTab, true);
-      moveRailDot(tabs.indexOf(activeTab), true);
+      if (window.innerWidth >= 1200) moveRailDot(tabs.indexOf(activeTab), true);
       updateRail();
     });
   }
 
-  /* ---- Option A: quiet scroll-linked left-margin project rail ---- */
+  /* ---- Option A: quiet state-driven left-margin project rail ---- */
   var workSection = document.getElementById('work');
   var rail = null;
   var railDot = null;
   var railBtns = [];
   var railFrame = 0;
-  var lastRailP = '';
-  var lastRailActive = null;
+  var railVisible = false;
+  var railExitDir = '';
+  var railDotPositioned = false;
 
   function moveRailDot(index, instant) {
     if (!rail || !railDot || window.innerWidth < 1200) return;
@@ -530,6 +531,7 @@
     if (!btn || !btn.offsetHeight) return;
     if (instant) rail.classList.remove('is-ready');
     railDot.style.setProperty('--rail-dot-y', (btn.offsetTop + btn.offsetHeight / 2) + 'px');
+    railDotPositioned = true;
     if (instant) {
       void railDot.offsetHeight;
       rail.classList.add('is-ready');
@@ -548,30 +550,49 @@
   function updateRail() {
     railFrame = 0;
     if (!rail) return;
-    var railP = 0;
+    var nextVisible = false;
+    var nextExit = '';
+
     if (window.innerWidth >= 1200) {
       var topbarH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--height-topbar')) || 80;
       var tablistRect = tablist.getBoundingClientRect();
       var panelsRect = panels.getBoundingClientRect();
-      var enterP = Math.max(0, Math.min(1, (topbarH - tablistRect.top) / 64));
-      var exitP = Math.max(0, Math.min(1, (panelsRect.bottom - (topbarH + 140)) / 120));
-      railP = prefersReducedMotion.matches
-        ? (enterP >= 0.5 && exitP >= 0.5 ? 1 : 0)
-        : Math.min(enterP, exitP);
+
+      if (!railVisible) {
+        nextVisible = tablistRect.bottom <= topbarH + 4 && panelsRect.bottom > topbarH + 200;
+        if (!nextVisible) {
+          nextExit = panelsRect.bottom <= topbarH + 200 ? 'up' : '';
+        }
+      } else {
+        nextVisible = tablistRect.bottom <= topbarH + 20 && panelsRect.bottom > topbarH + 170;
+        if (!nextVisible) {
+          nextExit = panelsRect.bottom <= topbarH + 170 ? 'up' : '';
+        }
+      }
     }
-    var pStr = railP.toFixed(3);
-    if (pStr !== lastRailP) {
-      lastRailP = pStr;
-      rail.style.setProperty('--rail-p', pStr);
+
+    if (!nextVisible && nextExit !== railExitDir) {
+      railExitDir = nextExit;
+      if (nextExit) rail.setAttribute('data-exit', nextExit);
+      else rail.removeAttribute('data-exit');
     }
-    var isActive = railP >= 0.5;
-    if (isActive !== lastRailActive) {
-      lastRailActive = isActive;
-      rail.classList.toggle('is-active', isActive);
-      rail.setAttribute('aria-hidden', String(!isActive));
-      railBtns.forEach(function (btn) {
-        btn.tabIndex = isActive ? 0 : -1;
-      });
+
+    if (nextVisible !== railVisible) {
+      railVisible = nextVisible;
+      if (nextVisible) {
+        if (!railDotPositioned) moveRailDot(tabs.indexOf(activeTab), true);
+        rail.classList.add('is-visible');
+        rail.setAttribute('aria-hidden', 'false');
+        railBtns.forEach(function (btn) {
+          btn.tabIndex = 0;
+        });
+      } else {
+        rail.classList.remove('is-visible');
+        rail.setAttribute('aria-hidden', 'true');
+        railBtns.forEach(function (btn) {
+          btn.tabIndex = -1;
+        });
+      }
     }
   }
 

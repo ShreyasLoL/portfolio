@@ -1121,13 +1121,29 @@ html.is-past-hero .topbar nav {
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  opacity: var(--rail-p, 0);
-  transform: translateX(calc((1 - var(--rail-p, 0)) * -10px));
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: left center;
+  transform: translate3d(-8px, 0, 0) scale(0.97);
   pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease),
+              transform var(--dur-hover) var(--ease),
+              visibility 0s linear var(--dur-hover);
 }
 
-.work-rail.is-active {
+.work-rail[data-exit="up"] {
+  transform-origin: left top;
+  transform: translate3d(0, -8px, 0) scale(0.97);
+}
+
+.work-rail.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
+  transition: opacity var(--dur-reveal) var(--ease),
+              transform var(--dur-reveal) var(--ease),
+              visibility 0s linear 0s;
 }
 
 .work-rail-dot {
@@ -1906,6 +1922,7 @@ a.minor-row:active {
   .work-media img,
   .work-link,
   .work-pager-btn,
+  .work-rail,
   .work-rail-dot,
   .work-rail.is-ready .work-rail-dot,
   .work-rail-btn,
@@ -1936,6 +1953,8 @@ a.minor-row:active {
   .work-rail-btn:active,
   .return-link:active,
   .work-rail,
+  .work-rail[data-exit="up"],
+  .work-rail.is-visible,
   .connect-link:hover,
   .connect-link:focus-visible,
   .work-panels.is-enhanced .work-panel,
