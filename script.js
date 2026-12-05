@@ -425,13 +425,13 @@
     });
 
     if (oldPanel) {
-      oldPanel.style.setProperty('--panel-x', String(-dir));
+      oldPanel.setAttribute('data-dir', String(-dir));
       syncPanelState(oldPanel, false);
     }
     if (nextPanel) {
       if (parseFloat(getComputedStyle(nextPanel).opacity) <= 0.05) {
         nextPanel.classList.add('is-staging');
-        nextPanel.style.setProperty('--panel-x', String(dir));
+        nextPanel.setAttribute('data-dir', String(dir));
         void nextPanel.offsetWidth;
         nextPanel.classList.remove('is-staging');
       }

@@ -835,12 +835,20 @@ html.is-past-hero .topbar nav {
   padding: 0;
   border: 0;
   opacity: 0;
-  transform: translateX(calc(var(--panel-x, 0) * 4px));
+  transform: translate3d(0, 0, 0);
   visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--dur-reveal) var(--ease),
-              transform var(--dur-reveal) var(--ease),
-              visibility 0s linear var(--dur-reveal);
+  transition: opacity var(--dur-hover) var(--ease),
+              transform var(--dur-hover) var(--ease),
+              visibility 0s linear var(--dur-hover);
+}
+
+.work-panels.is-enhanced .work-panel[data-dir="1"] {
+  transform: translate3d(6px, 0, 0);
+}
+
+.work-panels.is-enhanced .work-panel[data-dir="-1"] {
+  transform: translate3d(-6px, 0, 0);
 }
 
 .work-panels.is-enhanced .work-panel.is-staging {
@@ -849,7 +857,7 @@ html.is-past-hero .topbar nav {
 
 .work-panels.is-enhanced .work-panel.is-current {
   opacity: 1;
-  transform: translateX(0);
+  transform: translate3d(0, 0, 0);
   visibility: visible;
   pointer-events: auto;
   transition: opacity var(--dur-reveal) var(--ease),
@@ -1958,6 +1966,8 @@ a.minor-row:active {
   .connect-link:hover,
   .connect-link:focus-visible,
   .work-panels.is-enhanced .work-panel,
+  .work-panels.is-enhanced .work-panel[data-dir="1"],
+  .work-panels.is-enhanced .work-panel[data-dir="-1"],
   .work-panels.is-enhanced .work-panel.is-current,
   .work-media.is-linked:hover img,
   .minor-row:hover,
