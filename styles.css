@@ -1399,9 +1399,10 @@ a.minor-row:active {
   margin-left: var(--space-1);
 }
 
-/* Staggered reveal: cap at 4 items (--i: 0..3); omit --i beyond 4 for 0s delay. */
+/* Staggered reveal: cap at 4 items (--i: 0..3) with organic decelerating gaps (0, 40, 67, 80ms). */
 .js .reveal {
-  --reveal-delay: calc(min(var(--i, 0), 3) * var(--stagger));
+  --ri: min(var(--i, 0), 3);
+  --reveal-delay: calc(var(--ri) * (7 - var(--ri)) / 6 * var(--stagger));
   opacity: 0;
   translate: 0 8px;
 }
