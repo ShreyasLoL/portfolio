@@ -74,11 +74,15 @@
 
   var days = [];     // flat list in date order
   var byPos = {};    // "col:weekday" -> index into days
+  var numWeeks = 53;
 
   function render(cal) {
     if (!cal || !Array.isArray(cal.weeks) || !cal.weeks.length) {
       throw new Error('Unexpected calendar shape');
     }
+
+    numWeeks = cal.weeks.length;
+    root.style.setProperty('--cg-cols', String(numWeeks));
 
     cal.weeks.forEach(function (week, col) {
       (week.contributionDays || []).forEach(function (day) {
@@ -141,7 +145,7 @@
           }
         }
         if (firstDayOfMonth) {
-          if (col - lastCol >= 2 && col <= 51) {
+          if (col - lastCol >= 2 && col <= numWeeks - 2) {
             var mParts = firstDayOfMonth.date.split('-');
             var mName = MONTHS[Number(mParts[1]) - 1];
             var mSpan = document.createElement('span');
@@ -169,13 +173,13 @@
     scroller.scrollLeft = scroller.scrollWidth;
   }
 
-  /** Size cells from container width on desktop so it fills 640px edge-to-edge. */
+  /** Size cells from container width on desktop so it fills the column edge-to-edge. */
   function updateFit() {
     var isDesktop = window.matchMedia('(min-width: 721px)').matches;
     var colW = root.clientWidth;
     var gutter = 32;
     if (isDesktop && colW >= 633) {
-      var cellW = ((colW - gutter) - 52 * 3) / 53;
+      var cellW = ((colW - gutter) - (numWeeks - 1) * 3) / numWeeks;
       root.style.setProperty('--cg-cell', cellW + 'px');
       scroller.classList.add('is-fit');
     } else {
@@ -187,7 +191,8 @@
   /* ---- Tooltip (fade only, no movement) ---- */
 
   function tooltipText(d) {
-    return formatDate(d.date) + ' \u00B7 ' + d.count.toLocaleString('en-US') + ' commits';
+    var label = d.count === 0 ? 'No contributions' : countLabel(d.count);
+    return formatDate(d.date) + ' \u00B7 ' + label;
   }
 
   /** Show the tooltip for a day, clamped inside the column. */
