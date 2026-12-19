@@ -693,6 +693,19 @@ window.highlightRepo = function highlightRepo(repo) {
   window.addEventListener('resize', syncTopbar, { passive: true });
   window.addEventListener('load', syncTopbar, { passive: true });
   syncTopbar();
+
+  if (!prefersReducedMotion.matches && window.scrollY === 0) {
+    [
+      document.querySelector('.hero-identity'),
+      document.querySelector('.hero-quote'),
+      document.querySelector('.hero-actions')
+    ].filter(Boolean).forEach(function (el) {
+      el.classList.add('is-entering');
+      el.addEventListener('animationend', function () {
+        el.classList.remove('is-entering');
+      }, { once: true });
+    });
+  }
 })();
 
 /* ============================================================
