@@ -513,6 +513,20 @@ button,
   pointer-events: none;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .topbar::before {
+    background: color-mix(in srgb, var(--color-bg) 84%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+:root[data-theme="dark"] .topbar::before {
+  background: color-mix(in srgb, var(--color-bg) 84%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 .topbar::after {
   content: '';
   position: absolute;
