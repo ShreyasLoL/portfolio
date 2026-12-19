@@ -694,6 +694,16 @@ window.highlightRepo = function highlightRepo(repo) {
   window.addEventListener('load', syncTopbar, { passive: true });
   syncTopbar();
 
+  var backToTop = document.querySelector('.back-to-top');
+  if (backToTop) {
+    backToTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion.matches ? 'auto' : 'smooth'
+      });
+    });
+  }
+
   if (!prefersReducedMotion.matches && window.scrollY === 0) {
     [
       document.querySelector('.hero-identity'),
