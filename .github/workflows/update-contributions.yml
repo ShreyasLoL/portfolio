@@ -1,0 +1,40 @@
+name: Update GitHub Contributions
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch contribution calendar
+        env:
+          GITHUB_TOKEN: ${{ secrets.CONTRIB_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ShreyasLoL
+        run: node scripts/fetch-contributions.mjs
+
+      - name: Commit updated snapshot
+        run: |
+          if git diff --quiet -- data/contributions.json index.html; then
+            echo "No contribution changes."
+            exit 0
+          fi
+          SNAPSHOT_DATE=$(node -e "console.log(JSON.parse(require('fs').readFileSync('data/contributions.json','utf8')).snapshotDate)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/contributions.json index.html
+          git commit -m "data: refresh GitHub contribution snapshot (${SNAPSHOT_DATE})"
+          git push
