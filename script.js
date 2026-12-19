@@ -948,6 +948,11 @@ window.highlightRepo = function highlightRepo(repo) {
     return ab + (cd - ab) * fy;
   }
 
+  function fbm2(x, y, seed) {
+    return 0.68 * valueNoise2D(x, y, seed)
+      + 0.32 * valueNoise2D(x * 2.13 + 3.7, y * 2.13 + 1.9, seed + 29);
+  }
+
   function pool(nx, ny, cx, cy, rx, ry) {
     var dx = (nx - cx) / rx;
     var dy = (ny - cy) / ry;
@@ -957,38 +962,41 @@ window.highlightRepo = function highlightRepo(repo) {
     return t * t * (3 - 2 * t);
   }
 
-  // Precompute coarse organic density and hue fields once (fixed seed, <1ms).
+  // Precompute coarse domain-warped fBm density and hue fields once (fixed seed, <1ms).
   var densityField = new Float32Array(GRID * GRID);
   var hueField = new Float32Array(GRID * GRID);
 
   (function buildFields() {
     for (var gy = 0; gy < GRID; gy++) {
       var ny = gy / GRID_MAX;
-      var fadeY = 1 - smoothstep5(0.32, 0.96, ny);
+      var fadeY = 1 - smoothstep5(0.24, 0.96, ny);
       var rowOff = gy * GRID;
 
       for (var gx = 0; gx < GRID; gx++) {
         var nx = gx / GRID_MAX;
 
-        var n1 = valueNoise2D(nx * 3.8 + 1.3, ny * 3.8 + 2.7, 17);
-        var n2 = valueNoise2D(nx * 8.2 + 5.1, ny * 8.2 + 0.9, 53);
-        var organic = 0.72 + 0.42 * (n1 * 0.68 + n2 * 0.32);
+        // 1-step domain warp so the canopy forms organic silk ribbons instead of circles.
+        var wx = (fbm2(nx * 2.4 + 1.1, ny * 2.4 + 0.7, 17) - 0.5) * 0.42;
+        var wy = (fbm2(nx * 2.4 + 6.3, ny * 2.4 + 4.1, 41) - 0.5) * 0.36;
+        var ux = nx + wx;
+        var uy = ny + wy;
 
-        var pA = pool(nx, ny, 0.16, 0.14, 0.56, 0.46) * 0.96;
-        var pB = pool(nx, ny, 0.84, 0.22, 0.54, 0.48) * 0.92;
-        var pC = pool(nx, ny, 0.48, 0.08, 0.46, 0.34) * 0.56;
+        var rib = fbm2(ux * 2.8 + 2.1, uy * 2.4 + 1.5, 67);
+        var organic = 0.42 + 0.72 * rib;
+
+        var pA = pool(ux, uy, 0.14, 0.14, 0.62, 0.50) * 0.96;
+        var pB = pool(ux, uy, 0.86, 0.22, 0.58, 0.52) * 0.92;
+        var pC = pool(ux, uy, 0.50, 0.06, 0.52, 0.36) * 0.58;
         var canopy = 1 - (1 - pA) * (1 - pB) * (1 - pC);
 
         // Gently richer in outer margins so center hero type stays calm.
-        var centerDist = Math.abs(nx - 0.5) * 2.2;
-        var flank = 0.78 + 0.28 * (centerDist < 1 ? centerDist : 1);
+        var centerDist = Math.abs(nx - 0.5) * 2.0;
+        var flank = 0.80 + 0.24 * (centerDist < 1 ? centerDist : 1);
 
         var d = canopy * organic * flank * fadeY;
         densityField[rowOff + gx] = d > 1 ? 1 : (d < 0 ? 0 : d);
 
-        var hn1 = valueNoise2D(nx * 2.6 + 4.2, ny * 2.6 + 6.4, 97);
-        var hn2 = valueNoise2D(nx * 5.8 + 1.7, ny * 5.8 + 8.3, 131);
-        var hVal = hn1 * 0.7 + hn2 * 0.3 + (0.5 - nx) * 0.18;
+        var hVal = fbm2(ux * 2.2 + 8.4, uy * 2.2 + 3.1, 103) + (0.5 - ux) * 0.22;
         hueField[rowOff + gx] = hVal > 1 ? 1 : (hVal < 0 ? 0 : hVal);
       }
     }
@@ -1001,7 +1009,8 @@ window.highlightRepo = function highlightRepo(repo) {
     var vw = window.innerWidth || 1280;
     var vh = window.innerHeight || 900;
     var w = Math.max(320, Math.min(vw, 1920));
-    var h = Math.min(Math.max(Math.round(vh * 2.15), 1600), 2200);
+    var h = Math.min(Math.max(Math.round(vh * 2.5), 1800), 2600);
+    h = Math.min(h, Math.max(1600, document.documentElement.scrollHeight || h));
     lastW = w;
 
     canvas.width = w;
