@@ -993,4 +993,143 @@ window.highlightRepo = function highlightRepo(repo) {
       }
     }
   })();
+
+  var lastW = 0;
+  var resizeTimer = 0;
+
+  function renderAmbient() {
+    var vw = window.innerWidth || 1280;
+    var vh = window.innerHeight || 900;
+    var w = Math.max(320, Math.min(vw, 1920));
+    var h = Math.min(Math.max(Math.round(vh * 2.15), 1600), 2200);
+    lastW = w;
+
+    canvas.width = w;
+    canvas.height = h;
+    canvas.style.height = h + 'px';
+
+    var imgData = ctx.createImageData(w, h);
+    var pixels = new Uint32Array(imgData.data.buffer);
+
+    var scaleX = GRID_MAX / (w > 1 ? w - 1 : 1);
+    var scaleY = GRID_MAX / (h > 1 ? h - 1 : 1);
+
+    // Precompute horizontal grid indices & fractions once.
+    var gx0Arr = new Int32Array(w);
+    var gx1Arr = new Int32Array(w);
+    var fxArr = new Float32Array(w);
+    for (var px = 0; px < w; px++) {
+      var gxf = px * scaleX;
+      var gx0 = gxf | 0;
+      gx0Arr[px] = gx0;
+      gx1Arr[px] = gx0 < GRID_MAX ? gx0 + 1 : GRID_MAX;
+      fxArr[px] = gxf - gx0;
+    }
+
+    for (var y = 0; y < h; y++) {
+      var gyf = y * scaleY;
+      var gy0 = gyf | 0;
+      var gy1 = gy0 < GRID_MAX ? gy0 + 1 : GRID_MAX;
+      var fy = gyf - gy0;
+      var invFy = 1 - fy;
+
+      var gRow0 = gy0 * GRID;
+      var gRow1 = gy1 * GRID;
+      var pRow = y * w;
+
+      // Row terms for three phase-shifted Interleaved Gradient Noise channels.
+      var ryA = 0.00583715 * y;
+      var ryB = 0.00583715 * (y + 31);
+      var ryC = 0.00583715 * (y + 11);
+
+      for (var x = 0; x < w; x++) {
+        var gxA = gx0Arr[x];
+        var gxB = gx1Arr[x];
+        var fx = fxArr[x];
+        var invFx = 1 - fx;
+
+        var i00 = gRow0 + gxA;
+        var i10 = gRow0 + gxB;
+        var i01 = gRow1 + gxA;
+        var i11 = gRow1 + gxB;
+
+        var w00 = invFx * invFy;
+        var w10 = fx * invFy;
+        var w01 = invFx * fy;
+        var w11 = fx * fy;
+
+        var d = densityField[i00] * w00 + densityField[i10] * w10 + densityField[i01] * w01 + densityField[i11] * w11;
+        if (d <= 0.002) {
+          pixels[pRow + x] = BASE_ABGR;
+          continue;
+        }
+
+        var hv = hueField[i00] * w00 + hueField[i10] * w10 + hueField[i01] * w01 + hueField[i11] * w11;
+
+        // Smooth 3-stop dark purple blend: indigo-violet (0) -> plum (0.5) -> aubergine (1).
+        var dR, dG, dB;
+        if (hv < 0.5) {
+          var t0 = hv * 2;
+          dR = 4.5 + (7.5 - 4.5) * t0;
+          dG = 1.0 + (0.8 - 1.0) * t0;
+          dB = 14.5 + (13.5 - 14.5) * t0;
+        } else {
+          var t1 = (hv - 0.5) * 2;
+          dR = 7.5 + (8.5 - 7.5) * t1;
+          dG = 0.8 + (0.7 - 0.8) * t1;
+          dB = 13.5 + (10.5 - 13.5) * t1;
+        }
+
+        // Three phase-shifted Interleaved Gradient Noise samples (0..1).
+        var pA = 0.06711056 * x + ryA;
+        pA = (pA - (pA | 0)) * 52.9829189;
+        var ignA = pA - (pA | 0);
+
+        var pB = 0.06711056 * (x + 17) + ryB;
+        pB = (pB - (pB | 0)) * 52.9829189;
+        var ignB = pB - (pB | 0);
+
+        var pC = 0.06711056 * (x + 43) + ryC;
+        pC = (pC - (pC | 0)) * 52.9829189;
+        var ignC = pC - (pC | 0);
+
+        var tpdf = ignA + ignB - 1.0;
+        var chroma = (ignC - 0.5) * 1.1;
+        var mixScale = d < 0.454545 ? d * 2.2 : 1.0;
+
+        var r = BASE + dR * d + (tpdf * 1.15 + chroma) * mixScale;
+        var g = BASE + dG * d + (tpdf * 0.45) * mixScale;
+        var b = BASE + dB * d + (tpdf * 1.35 - chroma) * mixScale;
+
+        var ri = r < 10 ? 10 : (r > 26 ? 26 : ((r + 0.5) | 0));
+        var gi = g < 10 ? 10 : (g > 16 ? 16 : ((g + 0.5) | 0));
+        var bi = b < 10 ? 10 : (b > 32 ? 32 : ((b + 0.5) | 0));
+
+        pixels[pRow + x] = (255 << 24) | (bi << 16) | (gi << 8) | ri;
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function isDarkMode() {
+    var explicit = document.documentElement.getAttribute('data-theme');
+    if (explicit === 'dark') return true;
+    if (explicit === 'light') return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  if (isDarkMode()) {
+    renderAmbient();
+  } else {
+    // Prepare bitmap after first paint so toggling to dark mode has zero flash.
+    window.requestAnimationFrame(renderAmbient);
+  }
+
+  window.addEventListener('resize', function () {
+    var nextW = Math.max(320, Math.min(window.innerWidth || 1280, 1920));
+    if (Math.abs(nextW - lastW) < 80) return;
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(renderAmbient, 250);
+  }, { passive: true });
 })();
