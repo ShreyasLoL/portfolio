@@ -1559,9 +1559,6 @@ a.minor-row:active {
   --cg-cell-border: rgba(27, 31, 35, 0.06);
   position: relative;
   margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-divider);
-  container-type: inline-size;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1593,13 +1590,27 @@ a.minor-row:active {
   --cg-cell-border: rgba(27, 31, 35, 0.06);
 }
 
+.contrib-header {
+  margin-bottom: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--size-meta);
+  color: var(--color-secondary);
+}
+
+.contrib-frame {
+  border: 1px solid var(--color-divider);
+  border-radius: 6px;
+  padding: 16px 26px 14px;
+  container-type: inline-size;
+}
+
 @media (min-width: 721px) {
   .contrib {
-    --cg-gap: 4px;
-    --cg-label-w: 36px;
+    --cg-gap: 3px;
+    --cg-label-w: 34px;
   }
 
-  @container (min-width: 633px) {
+  @container (min-width: 580px) {
     .contrib-scroll {
       --cg-cell: calc(((100cqi - var(--cg-label-w)) - (var(--cg-cols) - 1) * var(--cg-gap)) / var(--cg-cols));
     }
@@ -1714,7 +1725,7 @@ a.minor-row:active {
   display: block;
   width: var(--cg-cell);
   height: var(--cg-cell);
-  border-radius: 3px;
+  border-radius: 2px;
   background-color: var(--cg-l0);
   box-shadow: inset 0 0 0 1px var(--cg-cell-border);
 }
@@ -1821,13 +1832,24 @@ a.minor-row:active {
   justify-content: space-between;
   column-gap: var(--space-3);
   row-gap: var(--space-1);
-  margin-top: var(--space-2);
+  margin-top: 12px;
   padding-left: var(--cg-label-w);
   min-height: 1.6em;
   font-family: var(--font-mono);
-  font-size: var(--size-meta);
+  font-size: 12px;
   line-height: 1.6;
   color: var(--color-secondary);
+}
+
+.contrib-profile {
+  color: var(--color-secondary);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contrib-profile:hover {
+    color: var(--color-accent);
+  }
 }
 
 .contrib-legend {
@@ -1836,12 +1858,12 @@ a.minor-row:active {
   gap: var(--space-1);
 }
 
-.contrib-swatches { display: inline-flex; gap: 4px; }
+.contrib-swatches { display: inline-flex; gap: 3px; }
 
 .contrib-swatches .contrib-cell {
   width: 11px;
   height: 11px;
-  border-radius: 3px;
+  border-radius: 2px;
   cursor: pointer;
 }
 
@@ -1932,6 +1954,10 @@ a.minor-row:active {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
+  }
+
+  .contrib-frame {
+    padding: 12px 14px;
   }
 
   .contrib-cell {
