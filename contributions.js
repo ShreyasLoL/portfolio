@@ -272,15 +272,15 @@
     scroller.scrollLeft = scroller.scrollWidth;
   }
 
-  /** Size cells from container width on desktop so it fills the column edge-to-edge. */
+  /** Size cells from container width on desktop so it fills the frame edge-to-edge. */
   function updateFit() {
     var isDesktop = window.matchMedia('(min-width: 721px)').matches;
-    var colW = root.clientWidth;
+    var availW = scroller.clientWidth;
     var cs = getComputedStyle(root);
-    var gutter = parseFloat(cs.getPropertyValue('--cg-label-w')) || 36;
-    var gap = parseFloat(cs.getPropertyValue('--cg-gap')) || 4;
-    if (isDesktop && colW >= 633) {
-      var cellW = ((colW - gutter) - (numWeeks - 1) * gap) / numWeeks;
+    var gutter = parseFloat(cs.getPropertyValue('--cg-label-w')) || 34;
+    var gap = parseFloat(cs.getPropertyValue('--cg-gap')) || 3;
+    if (isDesktop && availW >= 580) {
+      var cellW = ((availW - gutter) - (numWeeks - 1) * gap) / numWeeks;
       root.style.setProperty('--cg-cell', cellW + 'px');
       scroller.classList.add('is-fit');
     } else {
