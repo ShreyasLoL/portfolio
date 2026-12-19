@@ -170,6 +170,8 @@
 html {
   scroll-behavior: smooth;
   scrollbar-width: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 html::-webkit-scrollbar {
@@ -204,12 +206,44 @@ a {
 
 a,
 button,
+[role="button"],
 .redacted-reveal,
 .contrib-cell {
-  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-@media (hover: hover) {
+button,
+[role="button"],
+.nav-link,
+.topbar-name,
+.work-tab,
+.work-pager-btn,
+.work-rail-btn {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+  left: calc(var(--space-2) + env(safe-area-inset-left, 0px));
+  z-index: 120;
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--size-meta);
+  color: var(--color-bg);
+  background-color: var(--color-text);
+  transform: translateY(-200%);
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  color: var(--color-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
   a:hover {
     color: var(--color-accent);
   }
@@ -298,7 +332,7 @@ button,
 .theme-toggle {
   position: fixed;
   top: calc((var(--height-topbar) - 44px) / 2);
-  right: 24px;
+  right: calc(24px + env(safe-area-inset-right, 0px));
   z-index: 100;
   contain: layout style;
   display: flex;
@@ -462,6 +496,7 @@ button,
   max-width: var(--width-column);
   height: 100%;
   margin-inline: auto;
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   pointer-events: auto;
 }
 
@@ -568,7 +603,7 @@ html.is-past-hero .topbar nav {
   white-space: nowrap;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .nav-link:hover {
     color: var(--color-accent);
   }
@@ -785,7 +820,7 @@ html.is-past-hero .topbar nav {
   color: var(--color-accent);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .work-tab:hover {
     color: var(--color-accent);
   }
@@ -1109,7 +1144,7 @@ html.is-past-hero .topbar nav {
   margin-left: auto;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .work-pager-btn:hover {
     color: var(--color-accent);
   }
@@ -1192,7 +1227,7 @@ html.is-past-hero .topbar nav {
   color: var(--color-accent);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .work-rail-btn:hover {
     color: var(--color-accent);
   }
@@ -1299,7 +1334,7 @@ html.is-past-hero .topbar nav {
   white-space: nowrap;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .redacted-reveal:hover .redacted-copy {
     clip-path: inset(0 0 0 0);
   }
@@ -1358,7 +1393,7 @@ html.is-past-hero .topbar nav {
               translate var(--dur-press) var(--ease);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .minor-row:hover {
     transform: translateX(2px);
     color: var(--color-text);
@@ -1434,7 +1469,7 @@ a.minor-row:active {
               transform var(--dur-hover) var(--ease);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .proof-row:hover {
     transform: translateX(2px);
   }
@@ -1491,7 +1526,7 @@ a.minor-row:active {
               scale var(--dur-press) var(--ease);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .connect-link:hover {
     color: var(--color-accent);
     transform: translateY(-2px);
@@ -1702,7 +1737,7 @@ a.minor-row:active {
   opacity: 1;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .contrib.is-visible:not([data-filter-level]) .contrib-grid:hover .contrib-cell {
     opacity: 0.45;
     transition-delay: 0s;
@@ -1835,7 +1870,7 @@ a.minor-row:active {
               transform var(--dur-press) var(--ease);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .return-link:hover {
     color: var(--color-accent);
   }
@@ -1933,6 +1968,7 @@ a.minor-row:active {
     transition: none !important;
   }
 
+  .skip-link,
   .work-tab,
   a,
   .topbar-name,
