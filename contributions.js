@@ -30,6 +30,13 @@
   var CACHE_KEY = 'gh-contrib-v1';
   var CACHE_TTL = 30 * 60 * 1000;
   var LIVE_TIMEOUT_MS = 3500;
+  var LEVEL_ENUM = {
+    NONE: 0,
+    FIRST_QUARTILE: 1,
+    SECOND_QUARTILE: 2,
+    THIRD_QUARTILE: 3,
+    FOURTH_QUARTILE: 4
+  };
 
   /* ---- Data layer ---- */
 
@@ -175,11 +182,18 @@
         if (!(weekday >= 0 && weekday <= 6)) {
           weekday = new Date(day.date + 'T00:00:00Z').getUTCDay();
         }
+        var lvl = null;
+        if (typeof day.level === 'number' && day.level >= 0 && day.level <= 4) {
+          lvl = day.level;
+        } else if (day.contributionLevel && LEVEL_ENUM[day.contributionLevel] !== undefined) {
+          lvl = LEVEL_ENUM[day.contributionLevel];
+        }
         byPos[col + ':' + weekday] = days.length;
         days.push({
           date: day.date,
           count: Number(day.contributionCount) || 0,
           weekday: weekday,
+          level: lvl,
           col: col,
           el: null
         });
@@ -195,7 +209,7 @@
       var el = document.createElement('span');
       el.className = 'contrib-cell';
       el.setAttribute('aria-hidden', 'true');
-      el.setAttribute('data-level', levelFor(d.count, t));
+      el.setAttribute('data-level', d.level !== null ? d.level : levelFor(d.count, t));
       el.setAttribute('data-i', i);
       el.style.gridColumn = d.col + 1;
       el.style.gridRow = d.weekday + 1;
