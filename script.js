@@ -666,128 +666,33 @@ window.highlightRepo = function highlightRepo(repo) {
 };
 
 /* ============================================================
-   Hero unit: entrance and snap-distance progress
+   Masthead & Topbar unit: scroll states and one-shot entrance
    ============================================================ */
 (function () {
   'use strict';
 
   var root = document.documentElement;
-  var hero = document.querySelector('.hero');
-  var name = document.querySelector('.hero-name');
   var topbar = document.querySelector('.topbar');
-  var work = document.querySelector('#work');
+  var heroName = document.getElementById('hero-name');
   var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!hero || !name || !topbar || !work) return;
+  if (!topbar) return;
 
-  var workTargets = [
-    document.getElementById('work-heading'),
-    work.querySelector('.work-bento')
-  ].filter(Boolean);
-
-  var snapDistance = 1;
-  var targetP = 0;
-  var currentP = 0;
-  var frame = 0;
-  var lastFrameTime = 0;
-  var scrollIdleTimer = 0;
-  var lastWrittenP = null;
-  var lastWrittenW = null;
-
-  function writeProgress(value) {
-    var progress = Math.max(0, Math.min(1, value));
-    var pStr = progress.toFixed(4);
-    if (pStr !== lastWrittenP) {
-      lastWrittenP = pStr;
-      hero.style.setProperty('--p', pStr);
-      topbar.style.setProperty('--p', pStr);
-      root.classList.toggle('is-past-hero', progress >= (prefersReducedMotion.matches ? 0.5 : 0.6));
-    }
-    var workReveal = Math.max(0, Math.min(1, (progress - 0.08) / 0.47));
-    var wStr = workReveal.toFixed(4);
-    if (wStr !== lastWrittenW) {
-      lastWrittenW = wStr;
-      workTargets.forEach(function (el) {
-        el.style.setProperty('--w', wStr);
-      });
+  function syncTopbar() {
+    var y = window.scrollY;
+    root.classList.toggle('is-scrolled', y > 12);
+    if (heroName) {
+      var topbarH = parseFloat(getComputedStyle(root).getPropertyValue('--height-topbar')) || 80;
+      var rect = heroName.getBoundingClientRect();
+      root.classList.toggle('is-past-hero', rect.bottom <= topbarH - 8);
+    } else {
+      root.classList.toggle('is-past-hero', y > 120);
     }
   }
 
-  function animateProgress(now) {
-    var dt = lastFrameTime ? Math.min(now - lastFrameTime, 100) : 16.6667;
-    lastFrameTime = now;
-    var factor = 1 - Math.pow(1 - 0.14, dt / 16.6667);
-    currentP += (targetP - currentP) * factor;
-    if (Math.abs(targetP - currentP) <= 0.001) {
-      currentP = targetP;
-      frame = 0;
-      lastFrameTime = 0;
-      writeProgress(currentP);
-      if (currentP >= 1) hero.classList.remove('is-scrolling');
-      return;
-    }
-    writeProgress(currentP);
-    frame = window.requestAnimationFrame(animateProgress);
-  }
-
-  function measureSnapDistance() {
-    var topbarHeight = parseFloat(getComputedStyle(root).getPropertyValue('--height-topbar')) || 0;
-    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    var rawDistance = Math.min(work.offsetTop - topbarHeight, window.innerHeight, maxScroll);
-    snapDistance = Math.max(1, rawDistance);
-  }
-
-  function updateTarget() {
-    targetP = Math.max(0, Math.min(1, window.scrollY / snapDistance));
-    if (prefersReducedMotion.matches) {
-      currentP = targetP;
-      writeProgress(currentP);
-    } else if (Math.abs(targetP - currentP) > 0.001 && !frame) {
-      lastFrameTime = 0;
-      frame = window.requestAnimationFrame(animateProgress);
-    } else if (Math.abs(targetP - currentP) <= 0.001) {
-      currentP = targetP;
-      writeProgress(currentP);
-    }
-  }
-
-  function snapProgressToTarget() {
-    measureSnapDistance();
-    targetP = Math.max(0, Math.min(1, window.scrollY / snapDistance));
-    if (frame) {
-      window.cancelAnimationFrame(frame);
-      frame = 0;
-      lastFrameTime = 0;
-    }
-    currentP = targetP;
-    writeProgress(currentP);
-    if (currentP >= 1 || currentP <= 0) hero.classList.remove('is-scrolling');
-  }
-
-  window.addEventListener('scroll', function () {
-    updateTarget();
-    if (!prefersReducedMotion.matches && (currentP < 1 || targetP < 1)) {
-      hero.classList.add('is-scrolling');
-      window.clearTimeout(scrollIdleTimer);
-      scrollIdleTimer = window.setTimeout(function () { hero.classList.remove('is-scrolling'); }, 120);
-    }
-  }, { passive: true });
-  window.addEventListener('scrollend', snapProgressToTarget, { passive: true });
-  window.addEventListener('hashchange', snapProgressToTarget, { passive: true });
-  window.addEventListener('load', snapProgressToTarget, { passive: true });
-  window.addEventListener('resize', snapProgressToTarget, { passive: true });
-  snapProgressToTarget();
-
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(snapProgressToTarget);
-    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', snapProgressToTarget);
-  }
-
-  if (!prefersReducedMotion.matches && window.scrollY === 0) {
-    [name, document.querySelector('.hero-title'), document.querySelector('.hero-quote')].filter(Boolean).forEach(function (element) {
-      element.classList.add('is-entering');
-      element.addEventListener('animationend', function () { element.classList.remove('is-entering'); }, { once: true });
-    });
-  }
+  window.addEventListener('scroll', syncTopbar, { passive: true });
+  window.addEventListener('resize', syncTopbar, { passive: true });
+  window.addEventListener('load', syncTopbar, { passive: true });
+  syncTopbar();
 })();
 
 /* ============================================================
