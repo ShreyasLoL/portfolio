@@ -807,12 +807,6 @@ html.is-scrolled .topbar::after {
   color: var(--color-secondary);
 }
 
-#work > .section-label,
-#work .work-bento {
-  opacity: var(--w, 1);
-  transform: translateY(calc((1 - var(--w, 1)) * 16px));
-}
-
 .content-column > .section > .section-label::before {
   content: counter(section, decimal-leading-zero) " ";
 }
