@@ -4,21 +4,23 @@ Replace the marked text or empty URL fields in place. The redacted tabs and with
 
 ## Work
 
-Tab 01 (`TeneT`):
+Card 01 (`TeneT`):
 
-- Live site URL: empty `data-url` on `.work-media` and `[site]` `.work-link`
+- Live site URL: empty `data-url` on `.bento-media` and `[site]` `.work-link` inside `.bento-detail`
 - Writeup note (`Details and live link going up once the writeup is finished.`): replace once the public README / writeup is ready
 
-Tab 02 (`Basalt`):
+Card 02 (`Basalt`):
 
-- Media preview: `ui in progress` `.work-media--placeholder` (replace with screenshot once Basalt UI is rebuilt)
-- Optional live site URL: empty `data-url` field on `[site]` `.work-link`
+- Media preview: live monochrome matching-book specimen with `ui in progress` pill (replace with screenshot once Basalt UI is rebuilt)
+- Optional live site URL: empty `data-url` field on `[site]` `.work-link` inside `.bento-detail`
 
-Tab 03 (`This site`):
+Card 03 (`This site`):
 
 - Complete; slides back as a major project is added above it.
 
-Redacted projects 01 and 02 have no placeholder copy. Their accessible label and `in progress` reveal are intentional.
+Card 04 (Redacted):
+
+- No placeholder copy. Its accessible label and `in progress` reveal are intentional.
 
 ## Minor
 
