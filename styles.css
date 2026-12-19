@@ -197,13 +197,12 @@ body {
   position: absolute;
   inset: 0 0 auto 0;
   width: 100%;
-  height: min(100%, 2200px);
+  height: min(100%, 2600px);
   z-index: 0;
   pointer-events: none;
-  image-rendering: pixelated;
   background:
-    radial-gradient(60% 42% at 18% 12%, color-mix(in srgb, #140d1d 72%, transparent), transparent 72%),
-    radial-gradient(52% 40% at 84% 20%, color-mix(in srgb, #0f0c1a 68%, transparent), transparent 72%),
+    radial-gradient(60% 42% at 18% 12%, color-mix(in srgb, #120c18 62%, transparent), transparent 72%),
+    radial-gradient(52% 40% at 84% 20%, color-mix(in srgb, #0e0b16 58%, transparent), transparent 72%),
     var(--color-bg);
 }
 
