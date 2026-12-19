@@ -667,101 +667,89 @@ html.is-scrolled .topbar::after {
 }
 
 .hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 100svh;
-  padding-top: max(var(--height-topbar), 28svh);
-  padding-bottom: 0;
-  text-align: center;
+  display: block;
+  text-align: left;
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-divider);
 }
 
-.hero-content {
-  position: sticky;
-  top: max(var(--height-topbar), 28svh);
+.hero-identity {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0;
-  width: calc(100% - var(--space-3) - var(--space-3));
+  gap: 20px;
+}
+
+.hero-id-copy {
+  min-width: 0;
 }
 
 .hero-name {
-  font-size: var(--size-hero-name);
+  font-size: clamp(32px, 4.5vw, 42px);
   font-weight: var(--weight-medium);
-  line-height: 1.2;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-wrap: balance;
-  opacity: clamp(0, calc((0.78 - var(--p, 0)) / 0.40), 1);
-  transform: translateY(calc(-24px * clamp(0, calc((var(--p, 0) - 0.20) / 0.58), 1)));
-}
-
-.hero-name.is-entering,
-.hero-title.is-entering,
-.hero-quote.is-entering {
-  animation: hero-enter var(--dur-reveal) var(--ease) both;
-}
-
-.hero-title.is-entering { animation-delay: calc(var(--dur-reveal) / 2); }
-.hero-quote.is-entering { animation-delay: var(--dur-reveal); }
-
-@keyframes hero-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .hero-title {
+  margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: var(--size-hero-title);
+  font-size: var(--size-meta);
   font-weight: var(--weight-normal);
   color: var(--color-secondary);
   letter-spacing: 0.08em;
-  opacity: clamp(0, calc((0.84 - var(--p, 0)) / 0.40), 1);
-  transform: translateY(calc(-16px * clamp(0, calc((var(--p, 0) - 0.24) / 0.60), 1)));
-  margin-top: var(--space-3);
+}
+
+.hero-edu {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-secondary);
+  opacity: 0.8;
 }
 
 .hero-quote {
-  font-size: var(--size-hero-quote);
+  margin-top: var(--space-3);
+  font-size: clamp(18px, 2.1vw, 22px);
   font-style: italic;
   font-weight: var(--weight-normal);
-  line-height: 1.35;
+  line-height: 1.4;
   color: var(--color-text);
-  text-wrap: balance;
-  opacity: clamp(0, calc((0.94 - var(--p, 0)) / 0.42), 1);
-  transform: translateY(calc(-8px * clamp(0, calc((var(--p, 0) - 0.28) / 0.66), 1)));
-  margin-top: var(--space-4);
 }
 
 .hero-quote span {
   display: block;
 }
 
-.hero-education {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
+.hero-actions {
+  margin-top: var(--space-2);
   gap: var(--space-2);
-  margin-top: var(--space-4);
-  font-family: var(--font-mono);
-  font-size: var(--size-meta);
-  line-height: 1.6;
-  color: var(--color-secondary);
-  opacity: 1;
 }
 
-.hero.is-scrolling .hero-name,
-.hero.is-scrolling .hero-title,
-.hero.is-scrolling .hero-quote {
-  will-change: transform, opacity;
+.hero-identity.is-entering,
+.hero-quote.is-entering,
+.hero-actions.is-entering {
+  animation: hero-enter var(--dur-reveal) var(--ease) both;
+}
+
+.hero-quote.is-entering { animation-delay: 70ms; }
+.hero-actions.is-entering { animation-delay: 140ms; }
+
+@keyframes hero-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .avatar,
 .avatar--placeholder {
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
   overflow: hidden;
   border-radius: 50%;
+  border: 1px solid var(--color-divider);
   background-color: var(--color-divider);
 }
 
@@ -793,7 +781,7 @@ html.is-scrolled .topbar::after {
   width: calc(100% - var(--space-3) - var(--space-3));
   max-width: var(--width-column);
   margin-inline: auto;
-  padding-top: var(--space-4);
+  padding-top: calc(var(--height-topbar) + var(--space-3));
   padding-bottom: var(--space-5);
   counter-reset: section;
 }
