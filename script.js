@@ -827,9 +827,7 @@ window.highlightRepo = function highlightRepo(repo) {
 
   var workTargets = [
     document.getElementById('work-heading'),
-    work.querySelector('.work-tablist'),
-    work.querySelector('.work-panels'),
-    work.querySelector('.work-pager')
+    work.querySelector('.work-bento')
   ].filter(Boolean);
 
   var snapDistance = 1;
