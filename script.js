@@ -1006,6 +1006,7 @@ window.highlightRepo = function highlightRepo(repo) {
   var resizeTimer = 0;
 
   function renderAmbient() {
+    var t0 = window.performance && window.performance.now ? window.performance.now() : 0;
     var vw = window.innerWidth || 1280;
     var vh = window.innerHeight || 900;
     var w = Math.max(320, Math.min(vw, 1920));
@@ -1046,10 +1047,11 @@ window.highlightRepo = function highlightRepo(repo) {
       var gRow1 = gy1 * GRID;
       var pRow = y * w;
 
-      // Row terms for three phase-shifted Interleaved Gradient Noise channels.
-      var ryA = 0.00583715 * y;
-      var ryB = 0.00583715 * (y + 31);
-      var ryC = 0.00583715 * (y + 11);
+      // Row terms for 4 orthogonal low-discrepancy / blue-noise channels.
+      var ry1 = 0.00583715 * y;
+      var ry2 = 0.06711056 * y;
+      var ry3 = 0.56984029 * y;
+      var ry4 = 0.75487767 * y + 0.371;
 
       for (var x = 0; x < w; x++) {
         var gxA = gx0Arr[x];
@@ -1075,50 +1077,61 @@ window.highlightRepo = function highlightRepo(repo) {
 
         var hv = hueField[i00] * w00 + hueField[i10] * w10 + hueField[i01] * w01 + hueField[i11] * w11;
 
-        // Smooth 3-stop dark purple blend: indigo-violet (0) -> plum (0.5) -> aubergine (1).
+        // 4-stop ultra-dark midnight ramp: indigo (0) -> obsidian violet (0.35) -> plum (0.70) -> wine-black (1.0).
         var dR, dG, dB;
-        if (hv < 0.5) {
-          var t0 = hv * 2;
-          dR = 4.5 + (7.5 - 4.5) * t0;
-          dG = 1.0 + (0.8 - 1.0) * t0;
-          dB = 14.5 + (13.5 - 14.5) * t0;
+        if (hv < 0.35) {
+          var t0 = hv / 0.35;
+          dR = 2.8 + (5.6 - 2.8) * t0;
+          dG = 0.8 + (0.7 - 0.8) * t0;
+          dB = 11.2 + (11.8 - 11.2) * t0;
+        } else if (hv < 0.70) {
+          var t1 = (hv - 0.35) / 0.35;
+          dR = 5.6 + (7.0 - 5.6) * t1;
+          dG = 0.7 + (0.6 - 0.7) * t1;
+          dB = 11.8 + (10.6 - 11.8) * t1;
         } else {
-          var t1 = (hv - 0.5) * 2;
-          dR = 7.5 + (8.5 - 7.5) * t1;
-          dG = 0.8 + (0.7 - 0.8) * t1;
-          dB = 13.5 + (10.5 - 13.5) * t1;
+          var t2 = (hv - 0.70) / 0.30;
+          dR = 7.0 + (7.4 - 7.0) * t2;
+          dG = 0.6 + (0.5 - 0.6) * t2;
+          dB = 10.6 + (8.4 - 10.6) * t2;
         }
 
-        // Three phase-shifted Interleaved Gradient Noise samples (0..1).
-        var pA = 0.06711056 * x + ryA;
-        pA = (pA - (pA | 0)) * 52.9829189;
-        var ignA = pA - (pA | 0);
+        // Orthogonal IGN pair + R2 golden-ratio quasi-random pair (0..1).
+        var p1 = 0.06711056 * x + ry1;
+        p1 = (p1 - (p1 | 0)) * 52.9829189;
+        var n1 = p1 - (p1 | 0);
 
-        var pB = 0.06711056 * (x + 17) + ryB;
-        pB = (pB - (pB | 0)) * 52.9829189;
-        var ignB = pB - (pB | 0);
+        var p2 = 0.00583715 * x + ry2;
+        p2 = (p2 - (p2 | 0)) * 52.9829189;
+        var n2 = p2 - (p2 | 0);
 
-        var pC = 0.06711056 * (x + 43) + ryC;
-        pC = (pC - (pC | 0)) * 52.9829189;
-        var ignC = pC - (pC | 0);
+        var p3 = 0.75487767 * x + ry3;
+        var n3 = p3 - (p3 | 0);
 
-        var tpdf = ignA + ignB - 1.0;
-        var chroma = (ignC - 0.5) * 1.1;
-        var mixScale = d < 0.454545 ? d * 2.2 : 1.0;
+        var p4 = 0.56984029 * x + ry4;
+        var n4 = p4 - (p4 | 0);
 
-        var r = BASE + dR * d + (tpdf * 1.15 + chroma) * mixScale;
-        var g = BASE + dG * d + (tpdf * 0.45) * mixScale;
-        var b = BASE + dB * d + (tpdf * 1.35 - chroma) * mixScale;
+        var luma = (n1 + n2 - 1.0) * 0.85;
+        var hueA = (n3 - 0.5) * 2.4;
+        var hueB = (n4 - 0.5) * 1.4;
+        var mixScale = d < 0.357143 ? d * 2.8 : 1.0;
 
-        var ri = r < 10 ? 10 : (r > 26 ? 26 : ((r + 0.5) | 0));
-        var gi = g < 10 ? 10 : (g > 16 ? 16 : ((g + 0.5) | 0));
-        var bi = b < 10 ? 10 : (b > 32 ? 32 : ((b + 0.5) | 0));
+        var r = BASE + dR * d + (luma * 0.9 + hueA * 0.65 + hueB * 0.55) * mixScale;
+        var g = BASE + dG * d + (luma * 0.35 - hueB * 0.25) * mixScale;
+        var b = BASE + dB * d + (luma * 1.05 - hueA * 0.55 + hueB * 0.85) * mixScale;
+
+        var ri = r < 10 ? 10 : (r > 22 ? 22 : ((r + 0.5) | 0));
+        var gi = g < 10 ? 10 : (g > 14 ? 14 : ((g + 0.5) | 0));
+        var bi = b < 10 ? 10 : (b > 27 ? 27 : ((b + 0.5) | 0));
 
         pixels[pRow + x] = (255 << 24) | (bi << 16) | (gi << 8) | ri;
       }
     }
 
     ctx.putImageData(imgData, 0, 0);
+    if (t0) {
+      canvas.dataset.renderMs = (window.performance.now() - t0).toFixed(1);
+    }
   }
 
   function isDarkMode() {
@@ -1134,6 +1147,10 @@ window.highlightRepo = function highlightRepo(repo) {
     // Prepare bitmap after first paint so toggling to dark mode has zero flash.
     window.requestAnimationFrame(renderAmbient);
   }
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+    if (e.matches && !lastW) renderAmbient();
+  });
 
   window.addEventListener('resize', function () {
     var nextW = Math.max(320, Math.min(window.innerWidth || 1280, 1920));
