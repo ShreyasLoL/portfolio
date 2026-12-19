@@ -29,6 +29,7 @@ const query = `
             contributionDays {
               date
               contributionCount
+              contributionLevel
               weekday
             }
           }
@@ -37,6 +38,14 @@ const query = `
     }
   }
 `;
+
+const LEVEL_MAP = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+};
 
 const res = await fetch('https://api.github.com/graphql', {
   method: 'POST',
@@ -71,6 +80,7 @@ const weeks = calendar.weeks.map((week) => ({
     date: day.date,
     contributionCount: Number(day.contributionCount) || 0,
     weekday: Number(day.weekday),
+    level: LEVEL_MAP[day.contributionLevel] ?? 0,
   })),
 }));
 
