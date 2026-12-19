@@ -109,89 +109,132 @@
     <div class="content-column">
       <section id="work" class="section" aria-labelledby="work-heading">
         <h2 id="work-heading" class="section-label">Work</h2>
-        <div class="work-major">
-          <div class="work-tablist" role="tablist" aria-label="Work projects" aria-orientation="horizontal">
-          <button id="work-tab-01" class="work-tab" type="button" role="tab" aria-selected="true" aria-controls="work-panel-01" tabindex="0" data-repo="ShreyasLoL/TeneT" data-slug="tenet">TeneT</button>
-          <button id="work-tab-02" class="work-tab" type="button" role="tab" aria-selected="false" aria-controls="work-panel-02" tabindex="-1" data-repo="ShreyasLoL/Basalt" data-slug="basalt">Basalt</button>
-          <button id="work-tab-03" class="work-tab" type="button" role="tab" aria-selected="false" aria-controls="work-panel-03" tabindex="-1" data-repo="ShreyasLoL/portfolio" data-slug="this-site">This site</button>
-          <button id="work-tab-04" class="work-tab work-tab--redacted" type="button" role="tab" aria-selected="false" aria-controls="work-panel-04" aria-label="Redacted" tabindex="-1" data-repo=""><span class="redacted-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
-          <button id="work-tab-05" class="work-tab work-tab--redacted" type="button" role="tab" aria-selected="false" aria-controls="work-panel-05" aria-label="Redacted" tabindex="-1" data-repo=""><span class="redacted-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
-          <span class="work-tab-underline" aria-hidden="true"></span>
-        </div>
-
-        <div class="work-panels">
-          <div id="work-panel-01" class="work-panel is-current" role="tabpanel" aria-labelledby="work-tab-01" tabindex="0" data-repo="ShreyasLoL/TeneT">
-            <figure class="work-media" data-url="">
+        <div class="work-bento">
+          <article class="bento-card" data-slug="tenet" data-repo="ShreyasLoL/TeneT">
+            <div class="bento-media" data-url="">
               <img src="assets/tenet.jpg" alt="TeneT interface showing a black hole with accretion disk and command bar" width="1024" height="576" decoding="async">
-            </figure>
-            <h3 class="work-title">TeneT</h3>
-            <div class="work-bar">
-              <p class="work-meta">TypeScript · Next.js · 2026</p>
+            </div>
+            <div class="bento-head">
+              <h3 class="bento-title"><a class="bento-title-link" href="https://github.com/ShreyasLoL/TeneT" target="_blank" rel="noopener noreferrer">TeneT <span class="bento-ext" aria-hidden="true">↗</span></a></h3>
+              <button class="bento-open" type="button" data-project="tenet" aria-haspopup="dialog">Details <span class="bento-open-arrow" aria-hidden="true">→</span></button>
+            </div>
+            <p class="bento-excerpt">Personal dashboard for academics, gym, gaming, and daily progress on a live black-hole stage.</p>
+            <p class="bento-meta">TypeScript · Next.js · 2026</p>
+            <div class="bento-detail" hidden>
               <div class="work-links">
                 <a class="work-link" href="https://github.com/ShreyasLoL/TeneT" target="_blank" rel="noopener noreferrer" data-url="https://github.com/ShreyasLoL/TeneT">[github]</a>
                 <a class="work-link" data-url="" data-placeholder="site URL" hidden>[site]</a>
               </div>
+              <div class="work-body">
+                <p class="work-summary">A record of things done and things yet to be. One personal dashboard for academics, gym, gaming, and daily progress, built around a live black-hole stage and keyboard-first controls.</p>
+                <p class="work-summary work-summary--note" data-placeholder>Details and live link going up once the writeup is finished.</p>
+              </div>
             </div>
-            <div class="work-body">
-              <p class="work-summary">A record of things done and things yet to be. One personal dashboard for academics, gym, gaming, and daily progress, built around a live black-hole stage and keyboard-first controls.</p>
-              <p class="work-summary work-summary--note" data-placeholder>Details and live link going up once the writeup is finished.</p>
+          </article>
+
+          <article class="bento-card" data-slug="basalt" data-repo="ShreyasLoL/Basalt">
+            <div class="bento-media bento-media--basalt" aria-label="Basalt price-time matching book preview">
+              <div class="lob-specimen" aria-hidden="true">
+                <div class="lob-head">
+                  <span>BASALT · MATCHING BOOK</span>
+                  <span class="lob-badge">ui in progress</span>
+                </div>
+                <div class="lob-rows">
+                  <div class="lob-row lob-row--ask" style="--d:0.78;--dh:0.62">
+                    <span class="lob-side">ASK 02</span>
+                    <span class="lob-tick">L2</span>
+                    <span class="lob-track"><span class="lob-bar"></span></span>
+                  </div>
+                  <div class="lob-row lob-row--ask" style="--d:0.46;--dh:0.58">
+                    <span class="lob-side">ASK 01</span>
+                    <span class="lob-tick">L1</span>
+                    <span class="lob-track"><span class="lob-bar"></span></span>
+                  </div>
+                  <div class="lob-spread">
+                    <span>PRICE-TIME · CAUSAL REPLAY</span>
+                  </div>
+                  <div class="lob-row lob-row--bid" style="--d:0.54;--dh:0.70">
+                    <span class="lob-side">BID 01</span>
+                    <span class="lob-tick">L1</span>
+                    <span class="lob-track"><span class="lob-bar"></span></span>
+                  </div>
+                  <div class="lob-row lob-row--bid" style="--d:0.86;--dh:0.74">
+                    <span class="lob-side">BID 02</span>
+                    <span class="lob-tick">L2</span>
+                    <span class="lob-track"><span class="lob-bar"></span></span>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-          <div id="work-panel-02" class="work-panel" role="tabpanel" aria-labelledby="work-tab-02" tabindex="0" data-repo="ShreyasLoL/Basalt">
-            <figure class="work-media work-media--placeholder" aria-label="Basalt UI preview in progress">
-              <span class="work-media-label">ui in progress</span>
-            </figure>
-            <h3 class="work-title">Basalt</h3>
-            <div class="work-bar">
-              <p class="work-meta">C++20 · simulation · 2026</p>
+            <div class="bento-head">
+              <h3 class="bento-title"><a class="bento-title-link" href="https://github.com/ShreyasLoL/Basalt" target="_blank" rel="noopener noreferrer">Basalt <span class="bento-ext" aria-hidden="true">↗</span></a></h3>
+              <button class="bento-open" type="button" data-project="basalt" aria-haspopup="dialog">Details <span class="bento-open-arrow" aria-hidden="true">→</span></button>
+            </div>
+            <p class="bento-excerpt">Local-first C++20 market simulator, price-time matching book, and causal backtesting engine.</p>
+            <p class="bento-meta">C++20 · simulation · 2026</p>
+            <div class="bento-detail" hidden>
               <div class="work-links">
                 <a class="work-link" href="https://github.com/ShreyasLoL/Basalt" target="_blank" rel="noopener noreferrer" data-url="https://github.com/ShreyasLoL/Basalt">[github]</a>
                 <a class="work-link" data-url="" data-placeholder="site URL" hidden>[site]</a>
               </div>
-            </div>
-            <div class="work-body">
-              <p class="work-summary">A local-first C++20 market simulator and trading research engine. Runs an internal price-time priority matching book with limit and market orders, partial fills, and multi-instrument state.</p>
-              <p class="work-summary">Includes pre-trade risk checks with kill switches, causal backtesting, append-only event replay, SPSC vs. mutex latency benchmarks, and a local MCP interface. Does not place live orders.</p>
-            </div>
-          </div>
-          <div id="work-panel-03" class="work-panel" role="tabpanel" aria-labelledby="work-tab-03" tabindex="0" data-repo="ShreyasLoL/portfolio">
-            <figure class="work-media work-media--site" aria-hidden="true">
-              <div class="site-specimen">
-                <span class="site-specimen-nav">01 · 02 · 03<span class="site-specimen-dot"></span></span>
-                <span class="site-specimen-name">Shreyas</span>
-                <span class="site-specimen-quote">for what they're not saying.</span>
-                <span class="site-specimen-meta">Newsreader · JetBrains Mono · 5 tokens · 0 frameworks</span>
+              <div class="work-body">
+                <p class="work-summary">A local-first C++20 market simulator and trading research engine. Runs an internal price-time priority matching book with limit and market orders, partial fills, and multi-instrument state.</p>
+                <p class="work-summary">Includes pre-trade risk checks with kill switches, causal backtesting, append-only event replay, SPSC vs. mutex latency benchmarks, and a local MCP interface. Does not place live orders.</p>
               </div>
-            </figure>
-            <h3 class="work-title">This site</h3>
-            <div class="work-bar">
-              <p class="work-meta">HTML · CSS · JS · 2026</p>
+            </div>
+          </article>
+
+          <article class="bento-card" data-slug="this-site" data-repo="ShreyasLoL/portfolio">
+            <div class="bento-media bento-media--site" aria-hidden="true">
+              <div class="site-specimen">
+                <div class="site-specimen-bar">
+                  <span class="site-specimen-brand">Shreyas</span>
+                  <span class="site-specimen-nav">
+                    <span>01</span><span>02</span><span>03</span>
+                    <span class="site-specimen-dot"></span>
+                  </span>
+                </div>
+                <p class="site-specimen-quote">for what they're not saying.</p>
+                <div class="site-specimen-tokens">
+                  <span class="site-token" style="--tok:var(--color-bg)"></span>
+                  <span class="site-token" style="--tok:var(--color-divider)"></span>
+                  <span class="site-token" style="--tok:var(--color-secondary)"></span>
+                  <span class="site-token" style="--tok:var(--color-text)"></span>
+                  <span class="site-token" style="--tok:var(--color-accent)"></span>
+                </div>
+              </div>
+            </div>
+            <div class="bento-head">
+              <h3 class="bento-title"><a class="bento-title-link" href="https://github.com/ShreyasLoL/portfolio" target="_blank" rel="noopener noreferrer">This site <span class="bento-ext" aria-hidden="true">↗</span></a></h3>
+              <button class="bento-open" type="button" data-project="this-site" aria-haspopup="dialog">Details <span class="bento-open-arrow" aria-hidden="true">→</span></button>
+            </div>
+            <p class="bento-excerpt">Plain HTML, CSS, and vanilla JS with five tokens, self-hosted fonts, and Web Audio transitions.</p>
+            <p class="bento-meta">HTML · CSS · JS · 2026</p>
+            <div class="bento-detail" hidden>
               <div class="work-links">
                 <a class="work-link" href="https://github.com/ShreyasLoL/portfolio" target="_blank" rel="noopener noreferrer" data-url="https://github.com/ShreyasLoL/portfolio">[github]</a>
               </div>
+              <div class="work-body">
+                <p class="work-summary">You're looking at it. Plain HTML, CSS, and vanilla JavaScript with no framework, no bundler, and five color tokens.</p>
+                <p class="work-summary">Self-hosted variable fonts with matched fallback metrics, an interruptible View Transitions theme reveal synced to Web Audio sprites, and a custom GitHub contribution graph.</p>
+              </div>
             </div>
-            <div class="work-body">
-              <p class="work-summary">You're looking at it. Plain HTML, CSS, and vanilla JavaScript with no framework, no bundler, and five color tokens.</p>
-              <p class="work-summary">Self-hosted variable fonts with matched fallback metrics, an interruptible View Transitions theme reveal synced to Web Audio sprites, and a custom GitHub contribution graph.</p>
+          </article>
+
+          <article class="bento-card bento-card--redacted">
+            <div class="bento-media bento-media--redacted">
+              <div class="redacted-reveal" role="group" aria-label="Redacted" tabindex="0">
+                <span class="redacted-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+                <span class="redacted-copy" aria-hidden="true">in progress</span>
+              </div>
             </div>
-          </div>
-          <div id="work-panel-04" class="work-panel work-panel--redacted" role="tabpanel" aria-labelledby="work-tab-04" tabindex="0" data-repo="">
-            <div class="redacted-reveal" role="group" aria-label="Redacted" tabindex="0">
-              <span class="redacted-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span>
-              <span class="redacted-copy" aria-hidden="true">in progress</span>
+            <div class="bento-head">
+              <span class="bento-redacted-title" aria-label="Redacted"><span class="redacted-bars" aria-hidden="true"><span></span><span></span><span></span></span></span>
+              <span class="bento-slot-tag">04</span>
             </div>
-          </div>
-          <div id="work-panel-05" class="work-panel work-panel--redacted" role="tabpanel" aria-labelledby="work-tab-05" tabindex="0" data-repo="">
-            <div class="redacted-reveal" role="group" aria-label="Redacted" tabindex="0">
-              <span class="redacted-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span>
-              <span class="redacted-copy" aria-hidden="true">in progress</span>
-            </div>
-          </div>
-          </div>
-          <div class="work-pager" aria-label="Project navigation" hidden>
-            <button class="work-pager-btn work-pager-prev" type="button" hidden></button>
-            <button class="work-pager-btn work-pager-next" type="button" hidden></button>
-          </div>
+            <p class="bento-excerpt bento-excerpt--muted">Unannounced work currently in progress.</p>
+            <p class="bento-meta">redacted · next</p>
+          </article>
         </div>
 
         <div class="minor-work" data-reveal-group>
