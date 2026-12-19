@@ -1551,11 +1551,46 @@ a.minor-row:active {
   --cg-gap: 3px;
   --cg-label-w: 32px;
   --cg-cols: 53;
+  --cg-l0: #E3E2DD;
+  --cg-l1: #9be9a8;
+  --cg-l2: #40c463;
+  --cg-l3: #30a14e;
+  --cg-l4: #216e39;
+  --cg-cell-border: rgba(27, 31, 35, 0.06);
   position: relative;
   margin-top: var(--space-4);
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-divider);
   container-type: inline-size;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .contrib {
+    --cg-l0: #161b22;
+    --cg-l1: #0e4429;
+    --cg-l2: #006d32;
+    --cg-l3: #26a641;
+    --cg-l4: #39d353;
+    --cg-cell-border: rgba(255, 255, 255, 0.05);
+  }
+}
+
+:root[data-theme="dark"] .contrib {
+  --cg-l0: #161b22;
+  --cg-l1: #0e4429;
+  --cg-l2: #006d32;
+  --cg-l3: #26a641;
+  --cg-l4: #39d353;
+  --cg-cell-border: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-theme="light"] .contrib {
+  --cg-l0: #E3E2DD;
+  --cg-l1: #9be9a8;
+  --cg-l2: #40c463;
+  --cg-l3: #30a14e;
+  --cg-l4: #216e39;
+  --cg-cell-border: rgba(27, 31, 35, 0.06);
 }
 
 @media (min-width: 721px) {
@@ -1680,28 +1715,24 @@ a.minor-row:active {
   width: var(--cg-cell);
   height: var(--cg-cell);
   border-radius: 3px;
-  background-color: color-mix(in srgb, var(--color-divider) 78%, var(--color-bg));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 5%, transparent);
+  background-color: var(--cg-l0);
+  box-shadow: inset 0 0 0 1px var(--cg-cell-border);
 }
 
 .contrib-cell[data-level="1"] {
-  background-color: color-mix(in srgb, var(--color-text) 20%, var(--color-bg));
-  box-shadow: none;
+  background-color: var(--cg-l1);
 }
 
 .contrib-cell[data-level="2"] {
-  background-color: color-mix(in srgb, var(--color-text) 42%, var(--color-bg));
-  box-shadow: none;
+  background-color: var(--cg-l2);
 }
 
 .contrib-cell[data-level="3"] {
-  background-color: color-mix(in srgb, var(--color-text) 66%, var(--color-bg));
-  box-shadow: none;
+  background-color: var(--cg-l3);
 }
 
 .contrib-cell[data-level="4"] {
-  background-color: color-mix(in srgb, var(--color-text) 92%, var(--color-bg));
-  box-shadow: none;
+  background-color: var(--cg-l4);
 }
 
 .contrib-grid .contrib-cell {
@@ -1715,7 +1746,7 @@ a.minor-row:active {
 }
 
 .contrib-cell.is-today {
-  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+  box-shadow: inset 0 0 0 1.5px var(--color-text);
 }
 
 .contrib-cell.is-clickable { cursor: pointer; }
@@ -1752,7 +1783,7 @@ a.minor-row:active {
 
 @media (hover: hover) and (pointer: fine) {
   .contrib.is-visible:not([data-filter-level]) .contrib-grid .contrib-cell:hover {
-    outline: 1.5px solid var(--color-accent);
+    outline: 1.5px solid var(--color-text);
     outline-offset: 1px;
   }
 }
