@@ -1547,16 +1547,23 @@ a.minor-row:active {
    ============================================================ */
 
 .contrib {
-  --cg-cell: 9px;
+  --cg-cell: 10px;
   --cg-gap: 3px;
   --cg-label-w: 32px;
   --cg-cols: 53;
   position: relative;
   margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-divider);
   container-type: inline-size;
 }
 
 @media (min-width: 721px) {
+  .contrib {
+    --cg-gap: 4px;
+    --cg-label-w: 36px;
+  }
+
   @container (min-width: 633px) {
     .contrib-scroll {
       --cg-cell: calc(((100cqi - var(--cg-label-w)) - (var(--cg-cols) - 1) * var(--cg-gap)) / var(--cg-cols));
@@ -1590,7 +1597,7 @@ a.minor-row:active {
 .contrib-head {
   display: flex;
   align-items: center;
-  margin-bottom: var(--space-1);
+  margin-bottom: 10px;
 }
 
 .contrib-weekdays-spacer {
@@ -1639,7 +1646,8 @@ a.minor-row:active {
 .contrib-weekday {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
+  padding-right: 10px;
   height: var(--cg-cell);
 }
 
@@ -1671,7 +1679,7 @@ a.minor-row:active {
   display: block;
   width: var(--cg-cell);
   height: var(--cg-cell);
-  border-radius: 2px;
+  border-radius: 3px;
   background-color: var(--color-divider);
 }
 
@@ -1792,6 +1800,7 @@ a.minor-row:active {
   column-gap: var(--space-3);
   row-gap: var(--space-1);
   margin-top: var(--space-2);
+  padding-left: var(--cg-label-w);
   min-height: 1.6em;
   font-family: var(--font-mono);
   font-size: var(--size-meta);
@@ -1805,11 +1814,12 @@ a.minor-row:active {
   gap: var(--space-1);
 }
 
-.contrib-swatches { display: inline-flex; gap: var(--cg-gap); }
+.contrib-swatches { display: inline-flex; gap: 4px; }
 
 .contrib-swatches .contrib-cell {
   width: 11px;
   height: 11px;
+  border-radius: 3px;
   cursor: pointer;
 }
 
@@ -1900,6 +1910,14 @@ a.minor-row:active {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
+  }
+
+  .contrib-cell {
+    border-radius: 2px;
+  }
+
+  .contrib-meta {
+    padding-left: 0;
   }
 }
 
