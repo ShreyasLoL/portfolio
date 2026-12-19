@@ -962,9 +962,11 @@ window.highlightRepo = function highlightRepo(repo) {
     return t * t * (3 - 2 * t);
   }
 
-  // Precompute coarse domain-warped fBm density and hue fields once (fixed seed, <1ms).
-  var densityField = new Float32Array(GRID * GRID);
-  var hueField = new Float32Array(GRID * GRID);
+  // Precompute target RGB + mix fields once on 128x128 grid (avoids 3.24M ramp evals).
+  var fieldR = new Float32Array(GRID * GRID);
+  var fieldG = new Float32Array(GRID * GRID);
+  var fieldB = new Float32Array(GRID * GRID);
+  var fieldMix = new Float32Array(GRID * GRID);
 
   (function buildFields() {
     for (var gy = 0; gy < GRID; gy++) {
@@ -994,13 +996,87 @@ window.highlightRepo = function highlightRepo(repo) {
         var flank = 0.80 + 0.24 * (centerDist < 1 ? centerDist : 1);
 
         var d = canopy * organic * flank * fadeY;
-        densityField[rowOff + gx] = d > 1 ? 1 : (d < 0 ? 0 : d);
+        if (d > 1) d = 1;
+        else if (d < 0) d = 0;
 
-        var hVal = fbm2(ux * 2.2 + 8.4, uy * 2.2 + 3.1, 103) + (0.5 - ux) * 0.22;
-        hueField[rowOff + gx] = hVal > 1 ? 1 : (hVal < 0 ? 0 : hVal);
+        var hv = fbm2(ux * 2.2 + 8.4, uy * 2.2 + 3.1, 103) + (0.5 - ux) * 0.22;
+        if (hv > 1) hv = 1;
+        else if (hv < 0) hv = 0;
+
+        // 4-stop ultra-dark midnight ramp: indigo (0) -> obsidian violet (0.35) -> plum (0.70) -> wine-black (1.0).
+        var dR, dG, dB;
+        if (hv < 0.35) {
+          var t0 = hv / 0.35;
+          dR = 2.8 + (5.6 - 2.8) * t0;
+          dG = 0.8 + (0.7 - 0.8) * t0;
+          dB = 11.2 + (11.8 - 11.2) * t0;
+        } else if (hv < 0.70) {
+          var t1 = (hv - 0.35) / 0.35;
+          dR = 5.6 + (7.0 - 5.6) * t1;
+          dG = 0.7 + (0.6 - 0.7) * t1;
+          dB = 11.8 + (10.6 - 11.8) * t1;
+        } else {
+          var t2 = (hv - 0.70) / 0.30;
+          dR = 7.0 + (7.4 - 7.0) * t2;
+          dG = 0.6 + (0.5 - 0.6) * t2;
+          dB = 10.6 + (8.4 - 10.6) * t2;
+        }
+
+        var idx = rowOff + gx;
+        fieldR[idx] = BASE + dR * d;
+        fieldG[idx] = BASE + dG * d;
+        fieldB[idx] = BASE + dB * d;
+        fieldMix[idx] = d <= 0.002 ? 0 : (d < 0.357143 ? d * 2.8 : 1.0);
       }
     }
   })();
+
+  // Precompute 128x128 orthogonal IGN + R2 isoluminant chromatic dither LUT once (<0.5ms).
+  var LUT_SIZE = 128;
+  var LUT_MASK = LUT_SIZE - 1;
+  var ditherR = new Float32Array(LUT_SIZE * LUT_SIZE);
+  var ditherG = new Float32Array(LUT_SIZE * LUT_SIZE);
+  var ditherB = new Float32Array(LUT_SIZE * LUT_SIZE);
+
+  (function buildDitherLUT() {
+    for (var ly = 0; ly < LUT_SIZE; ly++) {
+      var ry1 = 0.00583715 * ly;
+      var ry2 = 0.06711056 * ly;
+      var ry3 = 0.56984029 * ly;
+      var ry4 = 0.75487767 * ly + 0.371;
+      var row = ly * LUT_SIZE;
+
+      for (var lx = 0; lx < LUT_SIZE; lx++) {
+        var p1 = 0.06711056 * lx + ry1;
+        p1 = (p1 - (p1 | 0)) * 52.9829189;
+        var n1 = p1 - (p1 | 0);
+
+        var p2 = 0.00583715 * lx + ry2;
+        p2 = (p2 - (p2 | 0)) * 52.9829189;
+        var n2 = p2 - (p2 | 0);
+
+        var p3 = 0.75487767 * lx + ry3;
+        var n3 = p3 - (p3 | 0);
+
+        var p4 = 0.56984029 * lx + ry4;
+        var n4 = p4 - (p4 | 0);
+
+        var luma = (n1 + n2 - 1.0) * 0.85;
+        var hueA = (n3 - 0.5) * 2.4;
+        var hueB = (n4 - 0.5) * 1.4;
+
+        var k = row + lx;
+        ditherR[k] = luma * 0.9 + hueA * 0.65 + hueB * 0.55;
+        ditherG[k] = luma * 0.35 - hueB * 0.25;
+        ditherB[k] = luma * 1.05 - hueA * 0.55 + hueB * 0.85;
+      }
+    }
+  })();
+
+  var rowR = new Float32Array(GRID);
+  var rowG = new Float32Array(GRID);
+  var rowB = new Float32Array(GRID);
+  var rowMix = new Float32Array(GRID);
 
   var lastW = 0;
   var resizeTimer = 0;
@@ -1047,78 +1123,46 @@ window.highlightRepo = function highlightRepo(repo) {
       var gRow1 = gy1 * GRID;
       var pRow = y * w;
 
-      // Row terms for 4 orthogonal low-discrepancy / blue-noise channels.
-      var ry1 = 0.00583715 * y;
-      var ry2 = 0.06711056 * y;
-      var ry3 = 0.56984029 * y;
-      var ry4 = 0.75487767 * y + 0.371;
+      // Vertical scanline interpolation once per row (128 cells instead of w pixels).
+      var rowMaxMix = 0;
+      for (var gx = 0; gx < GRID; gx++) {
+        var i0 = gRow0 + gx;
+        var i1 = gRow1 + gx;
+        var m = fieldMix[i0] * invFy + fieldMix[i1] * fy;
+        rowMix[gx] = m;
+        if (m > rowMaxMix) rowMaxMix = m;
+        rowR[gx] = fieldR[i0] * invFy + fieldR[i1] * fy;
+        rowG[gx] = fieldG[i0] * invFy + fieldG[i1] * fy;
+        rowB[gx] = fieldB[i0] * invFy + fieldB[i1] * fy;
+      }
+
+      if (rowMaxMix <= 0.005) {
+        pixels.fill(BASE_ABGR, pRow, pRow + w);
+        continue;
+      }
+
+      var lutRow = (y & LUT_MASK) << 7;
 
       for (var x = 0; x < w; x++) {
         var gxA = gx0Arr[x];
         var gxB = gx1Arr[x];
         var fx = fxArr[x];
-        var invFx = 1 - fx;
 
-        var i00 = gRow0 + gxA;
-        var i10 = gRow0 + gxB;
-        var i01 = gRow1 + gxA;
-        var i11 = gRow1 + gxB;
-
-        var w00 = invFx * invFy;
-        var w10 = fx * invFy;
-        var w01 = invFx * fy;
-        var w11 = fx * fy;
-
-        var d = densityField[i00] * w00 + densityField[i10] * w10 + densityField[i01] * w01 + densityField[i11] * w11;
-        if (d <= 0.002) {
+        var m0 = rowMix[gxA];
+        var mix = m0 + (rowMix[gxB] - m0) * fx;
+        if (mix <= 0.005) {
           pixels[pRow + x] = BASE_ABGR;
           continue;
         }
 
-        var hv = hueField[i00] * w00 + hueField[i10] * w10 + hueField[i01] * w01 + hueField[i11] * w11;
+        var r0 = rowR[gxA];
+        var g0 = rowG[gxA];
+        var b0 = rowB[gxA];
+        var lutIdx = lutRow | (x & LUT_MASK);
 
-        // 4-stop ultra-dark midnight ramp: indigo (0) -> obsidian violet (0.35) -> plum (0.70) -> wine-black (1.0).
-        var dR, dG, dB;
-        if (hv < 0.35) {
-          var t0 = hv / 0.35;
-          dR = 2.8 + (5.6 - 2.8) * t0;
-          dG = 0.8 + (0.7 - 0.8) * t0;
-          dB = 11.2 + (11.8 - 11.2) * t0;
-        } else if (hv < 0.70) {
-          var t1 = (hv - 0.35) / 0.35;
-          dR = 5.6 + (7.0 - 5.6) * t1;
-          dG = 0.7 + (0.6 - 0.7) * t1;
-          dB = 11.8 + (10.6 - 11.8) * t1;
-        } else {
-          var t2 = (hv - 0.70) / 0.30;
-          dR = 7.0 + (7.4 - 7.0) * t2;
-          dG = 0.6 + (0.5 - 0.6) * t2;
-          dB = 10.6 + (8.4 - 10.6) * t2;
-        }
-
-        // Orthogonal IGN pair + R2 golden-ratio quasi-random pair (0..1).
-        var p1 = 0.06711056 * x + ry1;
-        p1 = (p1 - (p1 | 0)) * 52.9829189;
-        var n1 = p1 - (p1 | 0);
-
-        var p2 = 0.00583715 * x + ry2;
-        p2 = (p2 - (p2 | 0)) * 52.9829189;
-        var n2 = p2 - (p2 | 0);
-
-        var p3 = 0.75487767 * x + ry3;
-        var n3 = p3 - (p3 | 0);
-
-        var p4 = 0.56984029 * x + ry4;
-        var n4 = p4 - (p4 | 0);
-
-        var luma = (n1 + n2 - 1.0) * 0.85;
-        var hueA = (n3 - 0.5) * 2.4;
-        var hueB = (n4 - 0.5) * 1.4;
-        var mixScale = d < 0.357143 ? d * 2.8 : 1.0;
-
-        var r = BASE + dR * d + (luma * 0.9 + hueA * 0.65 + hueB * 0.55) * mixScale;
-        var g = BASE + dG * d + (luma * 0.35 - hueB * 0.25) * mixScale;
-        var b = BASE + dB * d + (luma * 1.05 - hueA * 0.55 + hueB * 0.85) * mixScale;
+        var r = r0 + (rowR[gxB] - r0) * fx + ditherR[lutIdx] * mix;
+        var g = g0 + (rowG[gxB] - g0) * fx + ditherG[lutIdx] * mix;
+        var b = b0 + (rowB[gxB] - b0) * fx + ditherB[lutIdx] * mix;
 
         var ri = r < 10 ? 10 : (r > 22 ? 22 : ((r + 0.5) | 0));
         var gi = g < 10 ? 10 : (g > 14 ? 14 : ((g + 0.5) | 0));
@@ -1134,19 +1178,8 @@ window.highlightRepo = function highlightRepo(repo) {
     }
   }
 
-  function isDarkMode() {
-    var explicit = document.documentElement.getAttribute('data-theme');
-    if (explicit === 'dark') return true;
-    if (explicit === 'light') return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }
-
-  if (isDarkMode()) {
-    renderAmbient();
-  } else {
-    // Prepare bitmap after first paint so toggling to dark mode has zero flash.
-    window.requestAnimationFrame(renderAmbient);
-  }
+  // Always schedule after first paint so FCP is unblocked; CSS fallback covers dark frame 0.
+  window.requestAnimationFrame(renderAmbient);
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
     if (e.matches && !lastW) renderAmbient();
