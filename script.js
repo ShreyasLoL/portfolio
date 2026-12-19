@@ -897,3 +897,100 @@ window.highlightRepo = function highlightRepo(repo) {
     sections.forEach(function (section) { navObserver.observe(section); });
   }
 })();
+
+/* ============================================================
+   Ambient field unit: one-time dithered obsidian-plum pixel canvas
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var canvas = document.querySelector('.ambient-field');
+  if (!canvas || !canvas.getContext) return;
+
+  var ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return;
+
+  var BASE = 11; // #0B0B0B
+  var BASE_ABGR = (255 << 24) | (BASE << 16) | (BASE << 8) | BASE;
+  var GRID = 128;
+  var GRID_MAX = GRID - 1;
+
+  function hash2(ix, iy, seed) {
+    var n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+
+  function smoothstep(t) {
+    return t * t * (3 - 2 * t);
+  }
+
+  function smoothstep5(edge0, edge1, x) {
+    var t = (x - edge0) / (edge1 - edge0);
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  }
+
+  function valueNoise2D(x, y, seed) {
+    var x0 = Math.floor(x);
+    var y0 = Math.floor(y);
+    var fx = smoothstep(x - x0);
+    var fy = smoothstep(y - y0);
+
+    var a = hash2(x0, y0, seed);
+    var b = hash2(x0 + 1, y0, seed);
+    var c = hash2(x0, y0 + 1, seed);
+    var d = hash2(x0 + 1, y0 + 1, seed);
+
+    var ab = a + (b - a) * fx;
+    var cd = c + (d - c) * fx;
+    return ab + (cd - ab) * fy;
+  }
+
+  function pool(nx, ny, cx, cy, rx, ry) {
+    var dx = (nx - cx) / rx;
+    var dy = (ny - cy) / ry;
+    var dist2 = dx * dx + dy * dy;
+    if (dist2 >= 1) return 0;
+    var t = 1 - dist2;
+    return t * t * (3 - 2 * t);
+  }
+
+  // Precompute coarse organic density and hue fields once (fixed seed, <1ms).
+  var densityField = new Float32Array(GRID * GRID);
+  var hueField = new Float32Array(GRID * GRID);
+
+  (function buildFields() {
+    for (var gy = 0; gy < GRID; gy++) {
+      var ny = gy / GRID_MAX;
+      var fadeY = 1 - smoothstep5(0.32, 0.96, ny);
+      var rowOff = gy * GRID;
+
+      for (var gx = 0; gx < GRID; gx++) {
+        var nx = gx / GRID_MAX;
+
+        var n1 = valueNoise2D(nx * 3.8 + 1.3, ny * 3.8 + 2.7, 17);
+        var n2 = valueNoise2D(nx * 8.2 + 5.1, ny * 8.2 + 0.9, 53);
+        var organic = 0.72 + 0.42 * (n1 * 0.68 + n2 * 0.32);
+
+        var pA = pool(nx, ny, 0.16, 0.14, 0.56, 0.46) * 0.96;
+        var pB = pool(nx, ny, 0.84, 0.22, 0.54, 0.48) * 0.92;
+        var pC = pool(nx, ny, 0.48, 0.08, 0.46, 0.34) * 0.56;
+        var canopy = 1 - (1 - pA) * (1 - pB) * (1 - pC);
+
+        // Gently richer in outer margins so center hero type stays calm.
+        var centerDist = Math.abs(nx - 0.5) * 2.2;
+        var flank = 0.78 + 0.28 * (centerDist < 1 ? centerDist : 1);
+
+        var d = canopy * organic * flank * fadeY;
+        densityField[rowOff + gx] = d > 1 ? 1 : (d < 0 ? 0 : d);
+
+        var hn1 = valueNoise2D(nx * 2.6 + 4.2, ny * 2.6 + 6.4, 97);
+        var hn2 = valueNoise2D(nx * 5.8 + 1.7, ny * 5.8 + 8.3, 131);
+        var hVal = hn1 * 0.7 + hn2 * 0.3 + (0.5 - nx) * 0.18;
+        hueField[rowOff + gx] = hVal > 1 ? 1 : (hVal < 0 ? 0 : hVal);
+      }
+    }
+  })();
+})();
