@@ -1680,23 +1680,28 @@ a.minor-row:active {
   width: var(--cg-cell);
   height: var(--cg-cell);
   border-radius: 3px;
-  background-color: var(--color-divider);
+  background-color: color-mix(in srgb, var(--color-divider) 78%, var(--color-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 5%, transparent);
 }
 
 .contrib-cell[data-level="1"] {
-  background-color: color-mix(in srgb, var(--color-text) 25%, var(--color-bg));
+  background-color: color-mix(in srgb, var(--color-text) 20%, var(--color-bg));
+  box-shadow: none;
 }
 
 .contrib-cell[data-level="2"] {
-  background-color: color-mix(in srgb, var(--color-text) 45%, var(--color-bg));
+  background-color: color-mix(in srgb, var(--color-text) 42%, var(--color-bg));
+  box-shadow: none;
 }
 
 .contrib-cell[data-level="3"] {
-  background-color: color-mix(in srgb, var(--color-text) 70%, var(--color-bg));
+  background-color: color-mix(in srgb, var(--color-text) 66%, var(--color-bg));
+  box-shadow: none;
 }
 
 .contrib-cell[data-level="4"] {
-  background-color: var(--color-text);
+  background-color: color-mix(in srgb, var(--color-text) 92%, var(--color-bg));
+  box-shadow: none;
 }
 
 .contrib-grid .contrib-cell {
@@ -1710,7 +1715,7 @@ a.minor-row:active {
 }
 
 .contrib-cell.is-today {
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
 }
 
 .contrib-cell.is-clickable { cursor: pointer; }
@@ -1723,7 +1728,7 @@ a.minor-row:active {
 }
 
 .contrib.is-visible[data-filter-level] .contrib-grid .contrib-cell {
-  opacity: 0.18;
+  opacity: 0.25;
   transition-delay: 0s;
 }
 
@@ -1735,7 +1740,7 @@ a.minor-row:active {
   opacity: 1;
 }
 
-.contrib[data-filter-level] .contrib-swatches .contrib-cell { opacity: 0.3; }
+.contrib[data-filter-level] .contrib-swatches .contrib-cell { opacity: 0.35; }
 
 .contrib[data-filter-level="0"] .contrib-swatches .contrib-cell[data-level="0"],
 .contrib[data-filter-level="1"] .contrib-swatches .contrib-cell[data-level="1"],
@@ -1746,25 +1751,10 @@ a.minor-row:active {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .contrib.is-visible:not([data-filter-level]) .contrib-grid:hover .contrib-cell {
-    opacity: 0.45;
-    transition-delay: 0s;
-  }
-
-  .contrib.is-visible:not([data-filter-level]) .contrib-grid:hover .contrib-cell:hover {
-    opacity: 1;
-    outline: 1px solid var(--color-accent);
+  .contrib.is-visible:not([data-filter-level]) .contrib-grid .contrib-cell:hover {
+    outline: 1.5px solid var(--color-accent);
     outline-offset: 1px;
   }
-}
-
-.contrib.is-visible:not([data-filter-level]) .contrib-grid:focus-visible .contrib-cell {
-  opacity: 0.45;
-  transition-delay: 0s;
-}
-
-.contrib.is-visible:not([data-filter-level]) .contrib-grid:focus-visible .contrib-cell.is-active {
-  opacity: 1;
 }
 
 .contrib-tooltip {
@@ -1772,12 +1762,13 @@ a.minor-row:active {
   top: 0;
   left: 0;
   z-index: 10;
-  padding: 4px 8px;
-  border-radius: 2px;
+  padding: 5px 10px;
+  border: 1px solid var(--color-divider);
+  border-radius: 3px;
   font-family: var(--font-mono);
-  font-size: var(--size-meta);
-  color: var(--color-bg);
-  background-color: var(--color-text);
+  font-size: 12px;
+  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--color-bg) 92%, var(--color-text));
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--dur-hover) var(--ease),
