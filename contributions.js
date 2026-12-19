@@ -262,9 +262,9 @@
       ? cal.totalContributions
       : days.reduce(function (s, d) { return s + d.count; }, 0);
 
-    totalEl.textContent = countLabel(total) + ', past year';
+    totalEl.textContent = countLabel(total) + ' in the last year';
     grid.setAttribute('role', 'img');
-    grid.setAttribute('aria-label', countLabel(total) + ' in the past year');
+    grid.setAttribute('aria-label', countLabel(total) + ' in the last year');
     grid.tabIndex = 0;
 
     updateFit();
