@@ -95,19 +95,32 @@
   </header>
 
   <main class="site-main">
-    <section id="top" class="hero" aria-labelledby="hero-name">
-      <div class="hero-content">
-        <h1 class="hero-name" id="hero-name">Shreyas</h1>
-        <p class="hero-title">REVERSE ENGINEER | CSE</p>
+    <div class="content-column">
+      <header id="top" class="hero" aria-labelledby="hero-name">
+        <div class="hero-identity">
+          <div class="avatar" role="img" aria-label="Photo of Shreyas">
+            <img
+              src="assets/avatar.jpg"
+              alt="Shreyas I Sutrave"
+              width="64"
+              height="64"
+              decoding="async"
+              onerror="this.parentElement.classList.add('avatar--placeholder'); this.style.display='none';"
+            >
+          </div>
+          <div class="hero-id-copy">
+            <h1 class="hero-name" id="hero-name">Shreyas</h1>
+            <p class="hero-title">REVERSE ENGINEER | CSE</p>
+            <p class="hero-edu">B.Tech CSE-IoT · Cybersecurity · REVA University · 2029</p>
+          </div>
+        </div>
         <blockquote class="hero-quote">
           <span>I read systems the way</span>
           <span>I read people:</span>
           <span>for what they're not saying.</span>
         </blockquote>
-      </div>
-    </section>
+      </header>
 
-    <div class="content-column">
       <section id="work" class="section" aria-labelledby="work-heading">
         <h2 id="work-heading" class="section-label">Work</h2>
         <div class="work-bento">
@@ -360,20 +373,6 @@
           </a>
         </div>
       </section>
-
-      <div class="hero-education">
-        <div class="avatar" role="img" aria-label="Photo of Shreyas">
-          <img
-            src="assets/avatar.jpg"
-            alt="Shreyas I Sutrave"
-            width="48"
-            height="48"
-            decoding="async"
-            onerror="this.parentElement.classList.add('avatar--placeholder'); this.style.display='none';"
-          >
-        </div>
-        <p>B.Tech CSE-IoT · Cybersecurity · REVA University · 2029</p>
-      </div>
     </div>
   </main>
 
