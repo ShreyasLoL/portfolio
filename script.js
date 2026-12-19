@@ -356,6 +356,25 @@
       return n < 10 ? '0' + n : String(n);
     }
 
+    function cardIndexForHash(hash) {
+      var raw = String(hash || '').replace(/^#/, '').toLowerCase();
+      if (!raw) return -1;
+      if (raw.indexOf('work/') === 0) raw = raw.slice(5);
+      for (var i = 0; i < cards.length; i++) {
+        if ((cards[i].getAttribute('data-slug') || '').toLowerCase() === raw) return i;
+      }
+      return -1;
+    }
+
+    function replaceHash(nextHash) {
+      if (!window.history || !window.history.replaceState) return;
+      if (window.location.hash !== nextHash) {
+        try {
+          window.history.replaceState(null, '', nextHash);
+        } catch (e) { }
+      }
+    }
+
     function renderSheet(index) {
       var card = cards[index];
       if (!card) return;
@@ -426,6 +445,10 @@
       sheet.classList.add('is-open');
       sheet.setAttribute('aria-hidden', 'false');
       document.documentElement.classList.add('is-sheet-open');
+      if (!opts.skipUrl) {
+        var slug = cards[index].getAttribute('data-slug');
+        if (slug) replaceHash('#' + slug);
+      }
       if (panelEl && !opts.skipFocus) {
         panelEl.focus({ preventScroll: true });
       }
@@ -437,10 +460,21 @@
       sheet.classList.remove('is-open');
       sheet.setAttribute('aria-hidden', 'true');
       document.documentElement.classList.remove('is-sheet-open');
+      if (!opts.skipUrl && cardIndexForHash(window.location.hash) >= 0) {
+        replaceHash('#work');
+      }
       if (lastTrigger && typeof lastTrigger.focus === 'function' && !opts.skipFocus) {
         lastTrigger.focus({ preventScroll: true });
       }
       lastTrigger = null;
+    }
+
+    function stepSheet(delta) {
+      if (!cards.length || currentIndex < 0) return;
+      var next = (currentIndex + delta + cards.length) % cards.length;
+      renderSheet(next);
+      var slug = cards[next].getAttribute('data-slug');
+      if (slug) replaceHash('#' + slug);
     }
 
     cards.forEach(function (card, idx) {
@@ -479,6 +513,70 @@
 
     closeEls.forEach(function (el) {
       el.addEventListener('click', function () { closeSheet(); });
+    });
+    if (prevBtn) prevBtn.addEventListener('click', function () { stepSheet(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { stepSheet(1); });
+
+    document.addEventListener('keydown', function (event) {
+      if (!sheet.classList.contains('is-open')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSheet();
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepSheet(1);
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepSheet(-1);
+        return;
+      }
+      if (event.key === 'Tab' && panelEl) {
+        var focusables = Array.prototype.slice.call(
+          panelEl.querySelectorAll('a[href], button:not([hidden]):not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter(function (el) { return !el.hidden && el.offsetParent !== null; });
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === panelEl)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    function scrollToWorkSection(instant) {
+      if (!workSection) return;
+      var topbarH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--height-topbar')) || 80;
+      var targetY = Math.max(0, workSection.offsetTop - topbarH);
+      window.scrollTo({
+        top: targetY,
+        behavior: (instant || prefersReducedMotion.matches) ? 'auto' : 'smooth'
+      });
+    }
+
+    var initialIdx = cardIndexForHash(window.location.hash);
+    if (initialIdx >= 0) {
+      window.requestAnimationFrame(function () {
+        scrollToWorkSection(true);
+        openSheet(initialIdx, { skipUrl: true });
+      });
+    }
+
+    window.addEventListener('hashchange', function () {
+      var matched = cardIndexForHash(window.location.hash);
+      if (matched >= 0) {
+        scrollToWorkSection(false);
+        openSheet(matched, { skipUrl: true });
+      } else if (sheet.classList.contains('is-open')) {
+        closeSheet({ skipUrl: true });
+      }
     });
   }
 
