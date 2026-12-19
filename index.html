@@ -220,41 +220,46 @@
 
         <!-- Existing contribution renderer; data remains in GitHub GraphQL calendar shape. -->
         <div class="contrib" data-src="data/contributions.json" data-live-src="https://github-contributions-api.jogruber.de/v4/ShreyasLoL?y=last">
-          <div class="contrib-scroll">
-            <div class="contrib-wrap">
-              <div class="contrib-head">
-                <div class="contrib-weekdays-spacer" aria-hidden="true"></div>
-                <div class="contrib-months" aria-hidden="true"></div>
-              </div>
-              <div class="contrib-body">
-                <div class="contrib-weekdays" aria-hidden="true">
-                  <span class="contrib-weekday"></span>
-                  <span class="contrib-weekday">Mon</span>
-                  <span class="contrib-weekday"></span>
-                  <span class="contrib-weekday">Wed</span>
-                  <span class="contrib-weekday"></span>
-                  <span class="contrib-weekday">Fri</span>
-                  <span class="contrib-weekday"></span>
+          <p class="contrib-header">
+            <span class="contrib-total">1,054 contributions in the last year</span>
+          </p>
+          <div class="contrib-frame">
+            <div class="contrib-scroll">
+              <div class="contrib-wrap">
+                <div class="contrib-head">
+                  <div class="contrib-weekdays-spacer" aria-hidden="true"></div>
+                  <div class="contrib-months" aria-hidden="true"></div>
                 </div>
-                <div class="contrib-grid" role="img" aria-label="GitHub contributions, past year"></div>
+                <div class="contrib-body">
+                  <div class="contrib-weekdays" aria-hidden="true">
+                    <span class="contrib-weekday"></span>
+                    <span class="contrib-weekday">Mon</span>
+                    <span class="contrib-weekday"></span>
+                    <span class="contrib-weekday">Wed</span>
+                    <span class="contrib-weekday"></span>
+                    <span class="contrib-weekday">Fri</span>
+                    <span class="contrib-weekday"></span>
+                  </div>
+                  <div class="contrib-grid" role="img" aria-label="GitHub contributions in the last year"></div>
+                </div>
               </div>
             </div>
+            <p class="contrib-meta">
+              <a class="contrib-profile" href="https://github.com/ShreyasLoL" target="_blank" rel="noopener noreferrer">@ShreyasLoL ↗</a>
+              <span class="contrib-legend" role="group" aria-label="Filter contribution intensity">
+                Less
+                <span class="contrib-swatches">
+                  <span class="contrib-cell" data-level="0" tabindex="0" role="button" aria-label="Filter level 0"></span>
+                  <span class="contrib-cell" data-level="1" tabindex="0" role="button" aria-label="Filter level 1"></span>
+                  <span class="contrib-cell" data-level="2" tabindex="0" role="button" aria-label="Filter level 2"></span>
+                  <span class="contrib-cell" data-level="3" tabindex="0" role="button" aria-label="Filter level 3"></span>
+                  <span class="contrib-cell" data-level="4" tabindex="0" role="button" aria-label="Filter level 4"></span>
+                </span>
+                More
+              </span>
+            </p>
           </div>
           <div class="contrib-tooltip" aria-hidden="true"></div>
-          <p class="contrib-meta">
-            <span class="contrib-total">1,054 contributions, past year</span>
-            <span class="contrib-legend" role="group" aria-label="Filter contribution intensity">
-              less
-              <span class="contrib-swatches">
-                <span class="contrib-cell" data-level="0" tabindex="0" role="button" aria-label="Filter level 0"></span>
-                <span class="contrib-cell" data-level="1" tabindex="0" role="button" aria-label="Filter level 1"></span>
-                <span class="contrib-cell" data-level="2" tabindex="0" role="button" aria-label="Filter level 2"></span>
-                <span class="contrib-cell" data-level="3" tabindex="0" role="button" aria-label="Filter level 3"></span>
-                <span class="contrib-cell" data-level="4" tabindex="0" role="button" aria-label="Filter level 4"></span>
-              </span>
-              more
-            </span>
-          </p>
           <span class="contrib-live" aria-live="polite"></span>
         </div>
       </section>
