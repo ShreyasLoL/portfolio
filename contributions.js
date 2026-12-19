@@ -27,15 +27,100 @@
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
                 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var TOOLTIP_GAP = 6;
+  var CACHE_KEY = 'gh-contrib-v1';
+  var CACHE_TTL = 30 * 60 * 1000;
+  var LIVE_TIMEOUT_MS = 3500;
 
   /* ---- Data layer ---- */
 
-  /** Resolve to a calendar object in the documented shape. */
-  function loadCalendar() {
+  function readCache() {
+    try {
+      var raw = sessionStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.cal || (Date.now() - parsed.ts) > CACHE_TTL) return null;
+      return parsed.cal;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeCache(cal) {
+    try {
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), cal: cal }));
+    } catch (e) { }
+  }
+
+  function normalizeLivePayload(data) {
+    if (!data || !Array.isArray(data.contributions) || !data.contributions.length) {
+      throw new Error('Unexpected live calendar shape');
+    }
+    var weeks = [];
+    var week = null;
+    var sum = 0;
+
+    data.contributions.forEach(function (entry) {
+      if (!entry || !entry.date) return;
+      var weekday = new Date(entry.date + 'T00:00:00Z').getUTCDay();
+      if (weekday === 0 || week === null) {
+        week = { contributionDays: [] };
+        weeks.push(week);
+      }
+      var count = Number(entry.count) || 0;
+      sum += count;
+      var lvl = (typeof entry.level === 'number' && entry.level >= 0 && entry.level <= 4)
+        ? entry.level
+        : null;
+      week.contributionDays.push({
+        date: entry.date,
+        contributionCount: count,
+        weekday: weekday,
+        level: lvl
+      });
+    });
+
+    if (!weeks.length) throw new Error('Empty live weeks');
+
+    var total = (data.total && typeof data.total.lastYear === 'number')
+      ? data.total.lastYear
+      : sum;
+
+    return { totalContributions: total, weeks: weeks };
+  }
+
+  function loadStaticFallback() {
     return fetch(root.getAttribute('data-src'), { cache: 'no-cache' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     });
+  }
+
+  /** Resolve to a calendar object: fresh session cache -> live CORS API -> static JSON fallback. */
+  function loadCalendar() {
+    var cached = readCache();
+    if (cached) return Promise.resolve(cached);
+
+    var liveUrl = root.getAttribute('data-live-src');
+    if (!liveUrl) return loadStaticFallback();
+
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, LIVE_TIMEOUT_MS) : 0;
+
+    return fetch(liveUrl, controller ? { signal: controller.signal } : undefined)
+      .then(function (res) {
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var cal = normalizeLivePayload(data);
+        writeCache(cal);
+        return cal;
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        return loadStaticFallback();
+      });
   }
 
   /* ---- Helpers ---- */
