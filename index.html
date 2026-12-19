@@ -376,6 +376,28 @@
     </div>
   </main>
 
+  <div class="project-sheet" id="project-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+    <div class="project-sheet-backdrop" data-sheet-close></div>
+    <div class="project-sheet-panel" tabindex="-1">
+      <div class="project-sheet-top">
+        <span class="project-sheet-index" id="sheet-index">01 / 03</span>
+        <div class="project-sheet-actions">
+          <button class="project-sheet-nav" type="button" data-sheet-prev aria-label="Previous project">←</button>
+          <button class="project-sheet-nav" type="button" data-sheet-next aria-label="Next project">→</button>
+          <button class="project-sheet-close" type="button" data-sheet-close aria-label="Close project details">×</button>
+        </div>
+      </div>
+      <div class="project-sheet-media" id="sheet-media"></div>
+      <h3 class="work-title" id="sheet-title"></h3>
+      <div class="work-bar">
+        <p class="work-meta" id="sheet-meta"></p>
+        <div class="work-links" id="sheet-links"></div>
+      </div>
+      <div class="work-body" id="sheet-body"></div>
+      <p class="project-sheet-hint" aria-hidden="true">← → switch · esc close</p>
+    </div>
+  </div>
+
   <script src="script.js" onerror="document.documentElement.classList.remove('js')"></script>
   <script src="contributions.js"></script>
 </body>
