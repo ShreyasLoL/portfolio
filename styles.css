@@ -508,7 +508,8 @@ button,
   inset: 0;
   z-index: 0;
   background: var(--color-bg);
-  opacity: clamp(0, calc((var(--p) - 0.50) / 0.35), 1);
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
   pointer-events: none;
 }
 
@@ -532,8 +533,14 @@ button,
   inset: auto 0 0;
   height: 1px;
   background-color: var(--color-divider);
-  opacity: clamp(0, calc((var(--p) - 0.50) / 0.35), 1);
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
   pointer-events: none;
+}
+
+html.is-scrolled .topbar::before,
+html.is-scrolled .topbar::after {
+  opacity: 1;
 }
 
 .topbar-inner {
@@ -554,15 +561,6 @@ button,
   position: relative;
   grid-column: 2;
   grid-row: 1;
-  opacity: clamp(0, calc((var(--p) - 0.60) / 0.25), 1);
-  pointer-events: none;
-}
-
-html.is-past-hero .topbar nav {
-  pointer-events: auto;
-}
-
-.topbar nav:focus-within {
   opacity: 1;
   pointer-events: auto;
 }
@@ -571,15 +569,24 @@ html.is-past-hero .topbar nav {
   grid-column: 1;
   grid-row: 1;
   justify-self: start;
-  font-size: var(--size-name);
+  font-size: var(--size-title);
   font-weight: var(--weight-medium);
-  opacity: clamp(0, calc((var(--p) - 0.60) / 0.25), 1);
-  transition: color var(--dur-hover) var(--ease),
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity var(--dur-hover) var(--ease),
+              color var(--dur-hover) var(--ease),
               transform var(--dur-press) var(--ease);
 }
 
-.topbar-name:focus-visible {
+.js .topbar-name {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.js.is-past-hero .topbar-name,
+.js .topbar-name:focus-visible {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .topbar-name:active {
