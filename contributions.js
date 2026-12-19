@@ -244,7 +244,7 @@
           }
         }
         if (firstDayOfMonth) {
-          if (col - lastCol >= 2 && col <= numWeeks - 2) {
+          if (col - lastCol >= 3 && col <= numWeeks - 2) {
             var mParts = firstDayOfMonth.date.split('-');
             var mName = MONTHS[Number(mParts[1]) - 1];
             var mSpan = document.createElement('span');
@@ -276,9 +276,11 @@
   function updateFit() {
     var isDesktop = window.matchMedia('(min-width: 721px)').matches;
     var colW = root.clientWidth;
-    var gutter = 32;
+    var cs = getComputedStyle(root);
+    var gutter = parseFloat(cs.getPropertyValue('--cg-label-w')) || 36;
+    var gap = parseFloat(cs.getPropertyValue('--cg-gap')) || 4;
     if (isDesktop && colW >= 633) {
-      var cellW = ((colW - gutter) - (numWeeks - 1) * 3) / numWeeks;
+      var cellW = ((colW - gutter) - (numWeeks - 1) * gap) / numWeeks;
       root.style.setProperty('--cg-cell', cellW + 'px');
       scroller.classList.add('is-fit');
     } else {
