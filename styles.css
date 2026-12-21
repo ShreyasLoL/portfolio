@@ -1071,7 +1071,7 @@ html.is-sheet-open body {
 /* ---- Basalt order-book specimen ---- */
 
 .bento-media--basalt {
-  background-color: color-mix(in srgb, var(--color-divider) 26%, var(--color-bg));
+  background-color: color-mix(in srgb, var(--color-text) 3.5%, var(--color-bg));
 }
 
 .lob-specimen {
@@ -1179,7 +1179,7 @@ html.is-sheet-open body {
 /* ---- This site live specimen ---- */
 
 .bento-media--site {
-  background-color: var(--color-bg);
+  background-color: color-mix(in srgb, var(--color-text) 2.5%, var(--color-bg));
 }
 
 .site-specimen {
@@ -1268,7 +1268,7 @@ html.is-sheet-open body {
   align-items: center;
   justify-content: center;
   border-style: dashed;
-  background-color: color-mix(in srgb, var(--color-divider) 12%, var(--color-bg));
+  background-color: color-mix(in srgb, var(--color-text) 1.5%, var(--color-bg));
 }
 
 .bento-media--redacted .redacted-reveal {
@@ -1912,7 +1912,7 @@ a.minor-row:active {
   padding: 0 16px;
   border: 1px solid var(--color-divider);
   border-radius: 6px;
-  background: transparent;
+  background-color: color-mix(in srgb, var(--color-text) 3%, var(--color-bg));
   font-family: var(--font-mono);
   font-size: var(--size-meta);
   color: color-mix(in srgb, var(--color-text) 74%, var(--color-bg));
@@ -2001,7 +2001,42 @@ a.minor-row:active {
   border: 1px solid var(--color-divider);
   border-radius: 6px;
   padding: 16px 26px 14px;
+  background-color: color-mix(in srgb, var(--color-text) 2%, var(--color-bg));
   container-type: inline-size;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bento-media,
+  :root:not([data-theme="light"]) .contrib-frame,
+  :root:not([data-theme="light"]) .back-to-top {
+    border-color: rgba(255, 255, 255, 0.085);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  }
+
+  :root:not([data-theme="light"]) .bento-media--redacted {
+    border-color: rgba(255, 255, 255, 0.09);
+  }
+
+  :root:not([data-theme="light"]) .project-sheet-panel {
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 64px -16px rgba(0, 0, 0, 0.72);
+  }
+}
+
+:root[data-theme="dark"] .bento-media,
+:root[data-theme="dark"] .contrib-frame,
+:root[data-theme="dark"] .back-to-top {
+  border-color: rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+:root[data-theme="dark"] .bento-media--redacted {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme="dark"] .project-sheet-panel {
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 64px -16px rgba(0, 0, 0, 0.72);
 }
 
 @media (min-width: 721px) {
