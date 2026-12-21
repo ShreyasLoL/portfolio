@@ -130,9 +130,9 @@
 /* ---- Dark palette ---- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg: #0B0B0B;
-    --color-divider: #1C1C1C;
-    --color-secondary: #8A8A87;
+    --color-bg: #08070A;
+    --color-divider: #19171E;
+    --color-secondary: #8A8890;
     --color-text: #F0EFEC;
     --color-accent: #5FB3A0;
     color-scheme: dark;
@@ -140,9 +140,9 @@
 }
 
 :root[data-theme="dark"] {
-  --color-bg: #0B0B0B;
-  --color-divider: #1C1C1C;
-  --color-secondary: #8A8A87;
+  --color-bg: #08070A;
+  --color-divider: #19171E;
+  --color-secondary: #8A8890;
   --color-text: #F0EFEC;
   --color-accent: #5FB3A0;
   color-scheme: dark;
