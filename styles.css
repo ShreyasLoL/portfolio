@@ -796,10 +796,9 @@ html.is-scrolled .topbar::after {
     min-height: 100svh;
     background: linear-gradient(
       180deg,
-      rgba(8, 7, 10, 0.68) 0%,
-      rgba(8, 7, 10, 0.88) 260px,
-      rgba(8, 7, 10, 0.96) 440px,
-      #08070A 640px
+      rgba(8, 7, 10, 0.88) 0%,
+      rgba(8, 7, 10, 0.96) 200px,
+      #08070A 360px
     );
   }
 
@@ -814,9 +813,9 @@ html.is-scrolled .topbar::after {
     background: linear-gradient(
       180deg,
       transparent 0%,
-      rgba(196, 181, 253, 0.065) 140px,
-      rgba(255, 255, 255, 0.045) 480px,
-      rgba(255, 255, 255, 0.025) 100%
+      rgba(255, 255, 255, 0.022) 180px,
+      rgba(255, 255, 255, 0.016) 520px,
+      rgba(255, 255, 255, 0.008) 100%
     );
   }
 
@@ -833,10 +832,9 @@ html.is-scrolled .topbar::after {
     min-height: 100svh;
     background: linear-gradient(
       180deg,
-      rgba(8, 7, 10, 0.68) 0%,
-      rgba(8, 7, 10, 0.88) 260px,
-      rgba(8, 7, 10, 0.96) 440px,
-      #08070A 640px
+      rgba(8, 7, 10, 0.88) 0%,
+      rgba(8, 7, 10, 0.96) 200px,
+      #08070A 360px
     );
   }
 
@@ -851,9 +849,9 @@ html.is-scrolled .topbar::after {
     background: linear-gradient(
       180deg,
       transparent 0%,
-      rgba(196, 181, 253, 0.065) 140px,
-      rgba(255, 255, 255, 0.045) 480px,
-      rgba(255, 255, 255, 0.025) 100%
+      rgba(255, 255, 255, 0.022) 180px,
+      rgba(255, 255, 255, 0.016) 520px,
+      rgba(255, 255, 255, 0.008) 100%
     );
   }
 
@@ -867,9 +865,9 @@ html.is-scrolled .topbar::after {
     padding-inline: var(--space-2);
     background: linear-gradient(
       180deg,
-      rgba(8, 7, 10, 0.58) 0%,
-      rgba(8, 7, 10, 0.90) 320px,
-      #08070A 540px
+      rgba(8, 7, 10, 0.82) 0%,
+      rgba(8, 7, 10, 0.95) 220px,
+      #08070A 360px
     );
   }
 }
@@ -880,9 +878,9 @@ html.is-scrolled .topbar::after {
     padding-inline: var(--space-2);
     background: linear-gradient(
       180deg,
-      rgba(8, 7, 10, 0.58) 0%,
-      rgba(8, 7, 10, 0.90) 320px,
-      #08070A 540px
+      rgba(8, 7, 10, 0.82) 0%,
+      rgba(8, 7, 10, 0.95) 220px,
+      #08070A 360px
     );
   }
 }
