@@ -827,7 +827,7 @@ window.highlightRepo = function highlightRepo(repo) {
 })();
 
 /* ============================================================
-   Ambient field unit: one-time dithered obsidian-plum pixel canvas
+   Ambient field unit: viewport-fixed dithered purple-to-black void
    ============================================================ */
 (function () {
   'use strict';
@@ -838,8 +838,7 @@ window.highlightRepo = function highlightRepo(repo) {
   var ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return;
 
-  var BASE = 11; // #0B0B0B
-  var BASE_ABGR = (255 << 24) | (BASE << 16) | (BASE << 8) | BASE;
+  var ZERO_ABGR = (255 << 24); // #000000
   var GRID = 128;
   var GRID_MAX = GRID - 1;
 
@@ -890,7 +889,7 @@ window.highlightRepo = function highlightRepo(repo) {
     return t * t * (3 - 2 * t);
   }
 
-  // Precompute target RGB + mix fields once on 128x128 grid (avoids 3.24M ramp evals).
+  // Precompute target RGB + dither-mix fields once on 128x128 grid.
   var fieldR = new Float32Array(GRID * GRID);
   var fieldG = new Float32Array(GRID * GRID);
   var fieldB = new Float32Array(GRID * GRID);
@@ -899,62 +898,46 @@ window.highlightRepo = function highlightRepo(repo) {
   (function buildFields() {
     for (var gy = 0; gy < GRID; gy++) {
       var ny = gy / GRID_MAX;
-      var fadeY = 1 - smoothstep5(0.24, 0.96, ny);
+      // Base void: ultra-dark #040309 (luma ~4) dissolving to exact #000000 by bottom of viewport.
+      var voidY = 1 - smoothstep5(0.0, 0.86, ny);
+      var flankY = 1 - smoothstep5(0.18, 0.78, ny);
       var rowOff = gy * GRID;
 
       for (var gx = 0; gx < GRID; gx++) {
         var nx = gx / GRID_MAX;
 
-        // 1-step domain warp so the canopy forms organic silk ribbons instead of circles.
-        var wx = (fbm2(nx * 2.4 + 1.1, ny * 2.4 + 0.7, 17) - 0.5) * 0.42;
-        var wy = (fbm2(nx * 2.4 + 6.3, ny * 2.4 + 4.1, 41) - 0.5) * 0.36;
+        // 1-step domain warp so the subtle flank whisper flows organically.
+        var wx = (fbm2(nx * 2.4 + 1.1, ny * 2.4 + 0.7, 17) - 0.5) * 0.34;
+        var wy = (fbm2(nx * 2.4 + 6.3, ny * 2.4 + 4.1, 41) - 0.5) * 0.28;
         var ux = nx + wx;
         var uy = ny + wy;
 
-        var rib = fbm2(ux * 2.8 + 2.1, uy * 2.4 + 1.5, 67);
-        var organic = 0.42 + 0.72 * rib;
+        var rib = fbm2(ux * 2.6 + 2.1, uy * 2.2 + 1.5, 67);
+        var organic = 0.55 + 0.55 * rib;
 
-        var pA = pool(ux, uy, 0.14, 0.14, 0.62, 0.50) * 0.96;
-        var pB = pool(ux, uy, 0.86, 0.22, 0.58, 0.52) * 0.92;
-        var pC = pool(ux, uy, 0.50, 0.06, 0.52, 0.36) * 0.58;
-        var canopy = 1 - (1 - pA) * (1 - pB) * (1 - pC);
+        var pL = pool(ux, uy, 0.07, 0.12, 0.46, 0.52);
+        var pR = pool(ux, uy, 0.93, 0.18, 0.44, 0.50);
+        var pools = 1 - (1 - pL) * (1 - pR);
 
-        // Gently richer in outer margins so center hero type stays calm.
-        var centerDist = Math.abs(nx - 0.5) * 2.0;
-        var flank = 0.80 + 0.24 * (centerDist < 1 ? centerDist : 1);
+        // Concentrate the subtle violet whisper in outer flanks; keep center calm.
+        var centerDist = Math.abs(nx - 0.5) * 2.1;
+        var flank = 0.25 + 0.75 * smoothstep(centerDist < 1 ? centerDist : 1);
 
-        var d = canopy * organic * flank * fadeY;
-        if (d > 1) d = 1;
-        else if (d < 0) d = 0;
+        var fw = pools * organic * flank * flankY;
+        if (fw > 1) fw = 1;
+        else if (fw < 0) fw = 0;
 
-        var hv = fbm2(ux * 2.2 + 8.4, uy * 2.2 + 3.1, 103) + (0.5 - ux) * 0.22;
-        if (hv > 1) hv = 1;
-        else if (hv < 0) hv = 0;
+        // Cool obsidian-violet (H ~278-288°, zero magenta shift), capped ultra-dark.
+        var r = 4.2 * voidY + 6.8 * fw;
+        var g = 2.6 * voidY + 4.2 * fw;
+        var b = 8.8 * voidY + 11.2 * fw;
 
-        // 4-stop ultra-dark midnight ramp: indigo (0) -> obsidian violet (0.35) -> plum (0.70) -> wine-black (1.0).
-        var dR, dG, dB;
-        if (hv < 0.35) {
-          var t0 = hv / 0.35;
-          dR = 2.8 + (5.6 - 2.8) * t0;
-          dG = 0.8 + (0.7 - 0.8) * t0;
-          dB = 11.2 + (11.8 - 11.2) * t0;
-        } else if (hv < 0.70) {
-          var t1 = (hv - 0.35) / 0.35;
-          dR = 5.6 + (7.0 - 5.6) * t1;
-          dG = 0.7 + (0.6 - 0.7) * t1;
-          dB = 11.8 + (10.6 - 11.8) * t1;
-        } else {
-          var t2 = (hv - 0.70) / 0.30;
-          dR = 7.0 + (7.4 - 7.0) * t2;
-          dG = 0.6 + (0.5 - 0.6) * t2;
-          dB = 10.6 + (8.4 - 10.6) * t2;
-        }
-
+        var peak = b > r ? b : r;
         var idx = rowOff + gx;
-        fieldR[idx] = BASE + dR * d;
-        fieldG[idx] = BASE + dG * d;
-        fieldB[idx] = BASE + dB * d;
-        fieldMix[idx] = d <= 0.002 ? 0 : (d < 0.357143 ? d * 2.8 : 1.0);
+        fieldR[idx] = r;
+        fieldG[idx] = g;
+        fieldB[idx] = b;
+        fieldMix[idx] = peak <= 0.4 ? 0 : (peak < 4.5 ? (peak - 0.4) / 4.1 : 1.0);
       }
     }
   })();
@@ -1065,7 +1048,7 @@ window.highlightRepo = function highlightRepo(repo) {
       }
 
       if (rowMaxMix <= 0.005) {
-        pixels.fill(BASE_ABGR, pRow, pRow + w);
+        pixels.fill(ZERO_ABGR, pRow, pRow + w);
         continue;
       }
 
@@ -1079,7 +1062,7 @@ window.highlightRepo = function highlightRepo(repo) {
         var m0 = rowMix[gxA];
         var mix = m0 + (rowMix[gxB] - m0) * fx;
         if (mix <= 0.005) {
-          pixels[pRow + x] = BASE_ABGR;
+          pixels[pRow + x] = ZERO_ABGR;
           continue;
         }
 
