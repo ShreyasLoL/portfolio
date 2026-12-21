@@ -972,9 +972,9 @@ window.highlightRepo = function highlightRepo(repo) {
         var p4 = 0.56984029 * lx + ry4;
         var n4 = p4 - (p4 | 0);
 
-        var luma = (n1 + n2 - 1.0) * 0.65;
-        var hueA = (n3 - 0.5) * 1.1;
-        var hueB = (n4 - 0.5) * 0.7;
+        var luma = (n1 + n2 - 1.0) * 0.50;
+        var hueA = (n3 - 0.5) * 0.55;
+        var hueB = (n4 - 0.5) * 0.35;
 
         var k = row + lx;
         ditherR[k] = luma * 0.9 + hueA * 0.55 + hueB * 0.45;
@@ -1075,9 +1075,9 @@ window.highlightRepo = function highlightRepo(repo) {
         var g = g0 + (rowG[gxB] - g0) * fx + ditherG[lutIdx] * mix;
         var b = b0 + (rowB[gxB] - b0) * fx + ditherB[lutIdx] * mix;
 
-        var ri = r < 0 ? 0 : (r > 14 ? 14 : ((r + 0.5) | 0));
-        var gi = g < 0 ? 0 : (g > 9 ? 9 : ((g + 0.5) | 0));
-        var bi = b < 0 ? 0 : (b > 22 ? 22 : ((b + 0.5) | 0));
+        var ri = r < 0 ? 0 : (r > 8 ? 8 : ((r + 0.5) | 0));
+        var gi = g < 0 ? 0 : (g > 4 ? 4 : ((g + 0.5) | 0));
+        var bi = b < 0 ? 0 : (b > 13 ? 13 : ((b + 0.5) | 0));
 
         pixels[pRow + x] = (255 << 24) | (bi << 16) | (gi << 8) | ri;
       }
