@@ -898,9 +898,9 @@ window.highlightRepo = function highlightRepo(repo) {
   (function buildFields() {
     for (var gy = 0; gy < GRID; gy++) {
       var ny = gy / GRID_MAX;
-      // Base void: ultra-dark #040309 (luma ~4) dissolving to exact #000000 by bottom of viewport.
-      var voidY = 1 - smoothstep5(0.0, 0.86, ny);
-      var flankY = 1 - smoothstep5(0.18, 0.78, ny);
+      // Base void: color-picker-level dark violet-black dissolving to exact #000000.
+      var voidY = 1 - smoothstep5(0.0, 0.72, ny);
+      var flankY = 1 - smoothstep5(0.12, 0.68, ny);
       var rowOff = gy * GRID;
 
       for (var gx = 0; gx < GRID; gx++) {
@@ -915,8 +915,8 @@ window.highlightRepo = function highlightRepo(repo) {
         var rib = fbm2(ux * 2.6 + 2.1, uy * 2.2 + 1.5, 67);
         var organic = 0.55 + 0.55 * rib;
 
-        var pL = pool(ux, uy, 0.07, 0.12, 0.46, 0.52);
-        var pR = pool(ux, uy, 0.93, 0.18, 0.44, 0.50);
+        var pL = pool(ux, uy, 0.07, 0.12, 0.44, 0.48) * 0.92;
+        var pR = pool(ux, uy, 0.93, 0.16, 0.42, 0.46) * 0.72;
         var pools = 1 - (1 - pL) * (1 - pR);
 
         // Concentrate the subtle violet whisper in outer flanks; keep center calm.
@@ -927,17 +927,17 @@ window.highlightRepo = function highlightRepo(repo) {
         if (fw > 1) fw = 1;
         else if (fw < 0) fw = 0;
 
-        // Cool obsidian-violet (H ~278-288°, zero magenta shift), capped ultra-dark.
-        var r = 4.2 * voidY + 6.8 * fw;
-        var g = 2.6 * voidY + 4.2 * fw;
-        var b = 8.8 * voidY + 11.2 * fw;
+        // Ultra-dark violet-purple (luma ~3.0-4.6 in margins, peak ~[7, 3, 12]).
+        var r = 2.2 * voidY + 4.2 * fw;
+        var g = 1.2 * voidY + 1.8 * fw;
+        var b = 5.2 * voidY + 6.4 * fw;
 
         var peak = b > r ? b : r;
         var idx = rowOff + gx;
         fieldR[idx] = r;
         fieldG[idx] = g;
         fieldB[idx] = b;
-        fieldMix[idx] = peak <= 0.4 ? 0 : (peak < 4.5 ? (peak - 0.4) / 4.1 : 1.0);
+        fieldMix[idx] = peak <= 0.35 ? 0 : (peak < 3.0 ? (peak - 0.35) / 2.65 : 1.0);
       }
     }
   })();
