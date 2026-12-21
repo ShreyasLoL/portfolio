@@ -990,6 +990,7 @@ window.highlightRepo = function highlightRepo(repo) {
   var rowMix = new Float32Array(GRID);
 
   var lastW = 0;
+  var lastH = 0;
   var resizeTimer = 0;
 
   function renderAmbient() {
@@ -997,13 +998,12 @@ window.highlightRepo = function highlightRepo(repo) {
     var vw = window.innerWidth || 1280;
     var vh = window.innerHeight || 900;
     var w = Math.max(320, Math.min(vw, 1920));
-    var h = Math.min(Math.max(Math.round(vh * 2.5), 1800), 2600);
-    h = Math.min(h, Math.max(1600, document.documentElement.scrollHeight || h));
+    var h = Math.max(480, Math.min(vh, 1200));
     lastW = w;
+    lastH = h;
 
     canvas.width = w;
     canvas.height = h;
-    canvas.style.height = h + 'px';
 
     var imgData = ctx.createImageData(w, h);
     var pixels = new Uint32Array(imgData.data.buffer);
@@ -1098,7 +1098,8 @@ window.highlightRepo = function highlightRepo(repo) {
 
   window.addEventListener('resize', function () {
     var nextW = Math.max(320, Math.min(window.innerWidth || 1280, 1920));
-    if (Math.abs(nextW - lastW) < 80) return;
+    var nextH = Math.max(480, Math.min(window.innerHeight || 900, 1200));
+    if (Math.abs(nextW - lastW) < 80 && Math.abs(nextH - lastH) < 120) return;
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(renderAmbient, 250);
   }, { passive: true });
