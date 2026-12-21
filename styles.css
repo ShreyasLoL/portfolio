@@ -190,20 +190,20 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ---- Dark-mode dithered obsidian-plum ambient field ---- */
+/* ---- Dark-mode viewport-fixed dithered void ---- */
 
 .ambient-field {
   display: none;
-  position: absolute;
-  inset: 0 0 auto 0;
+  position: fixed;
+  inset: 0;
   width: 100%;
-  height: min(100%, 2600px);
+  height: 100%;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(60% 42% at 18% 12%, color-mix(in srgb, #120c18 62%, transparent), transparent 72%),
-    radial-gradient(52% 40% at 84% 20%, color-mix(in srgb, #0e0b16 58%, transparent), transparent 72%),
-    var(--color-bg);
+    radial-gradient(50% 56% at 8% 6%, #0b0714, transparent 72%),
+    radial-gradient(48% 52% at 92% 10%, #090611, transparent 70%),
+    linear-gradient(180deg, #05030a 0%, #020204 52%, #000000 100%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -515,16 +515,16 @@ button,
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .topbar::before {
-    background: color-mix(in srgb, var(--color-bg) 84%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 }
 
 :root[data-theme="dark"] .topbar::before {
-  background: color-mix(in srgb, var(--color-bg) 84%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .topbar::after {
