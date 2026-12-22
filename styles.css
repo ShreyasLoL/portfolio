@@ -1823,6 +1823,7 @@ html.is-sheet-open body {
 
 .minor-item {
   border-bottom: 1px solid var(--color-divider);
+  transition: border-bottom-color var(--dur-hover) var(--ease);
 }
 
 .minor-row {
@@ -1837,8 +1838,12 @@ html.is-sheet-open body {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .minor-item:hover {
+    border-bottom-color: color-mix(in srgb, var(--color-text) 14%, var(--color-bg));
+  }
+
   .minor-row:hover {
-    transform: translateX(2px);
+    transform: translateX(3px);
     color: var(--color-text);
   }
 
@@ -1852,7 +1857,7 @@ a.minor-row:active {
 }
 
 .minor-row:focus-visible {
-  transform: translateX(2px);
+  transform: translateX(3px);
 }
 
 .minor-row:focus-visible .minor-title {
@@ -1903,23 +1908,26 @@ a.minor-row:active {
 .proof-row {
   padding-block: var(--space-3);
   border-bottom: 1px solid var(--color-divider);
-  transition: transform var(--dur-hover) var(--ease);
+  transition: transform var(--dur-hover) var(--ease),
+              border-bottom-color var(--dur-hover) var(--ease);
 }
 
 .js .proof-row.reveal.visible {
   transition: opacity var(--dur-reveal) var(--ease) var(--reveal-delay),
               translate var(--dur-reveal) var(--ease) var(--reveal-delay),
-              transform var(--dur-hover) var(--ease);
+              transform var(--dur-hover) var(--ease),
+              border-bottom-color var(--dur-hover) var(--ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .proof-row:hover {
-    transform: translateX(2px);
+    transform: translateX(3px);
+    border-bottom-color: color-mix(in srgb, var(--color-text) 14%, var(--color-bg));
   }
 }
 
 .proof-row:has(:focus-visible) {
-  transform: translateX(2px);
+  transform: translateX(3px);
 }
 
 .proof-title {
@@ -2010,7 +2018,9 @@ a.minor-row:active {
   cursor: pointer;
   transition: color var(--dur-hover) var(--ease),
               border-color var(--dur-hover) var(--ease),
-              transform var(--dur-press) var(--ease);
+              background-color var(--dur-hover) var(--ease),
+              transform var(--dur-press) var(--ease),
+              scale var(--dur-press) var(--ease);
 }
 
 .back-to-top-arrow {
@@ -2022,6 +2032,7 @@ a.minor-row:active {
   .back-to-top:hover {
     color: var(--color-accent);
     border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-divider));
+    background-color: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg));
   }
 
   .back-to-top:hover .back-to-top-arrow {
@@ -2030,7 +2041,7 @@ a.minor-row:active {
 }
 
 .back-to-top:active {
-  transform: translateY(1px);
+  scale: 0.96;
 }
 
 /* ============================================================
@@ -2366,16 +2377,20 @@ a.minor-row:active {
   color: var(--color-text);
   background-color: color-mix(in srgb, var(--color-bg) 92%, var(--color-text));
   opacity: 0;
+  translate: 0 3px;
   visibility: hidden;
   transition: opacity var(--dur-hover) var(--ease),
+              translate 140ms var(--ease),
               visibility 0s linear var(--dur-hover);
   pointer-events: none;
 }
 
 .contrib-tooltip.is-active {
   opacity: 1;
+  translate: 0 0;
   visibility: visible;
   transition: opacity var(--dur-hover) var(--ease),
+              translate 140ms var(--ease),
               visibility 0s linear 0s;
 }
 
@@ -2649,13 +2664,15 @@ a.minor-row:active {
   .theme-toggle:hover svg,
   .connect-link:active,
   .bento-card[data-slug] .bento-media:active,
+  .back-to-top:active,
   .project-sheet-nav:active,
   .project-sheet-close:active {
     scale: 1;
   }
 
   .js .topbar-name,
-  .js.is-past-hero .topbar-name {
+  .js.is-past-hero .topbar-name,
+  .contrib-tooltip {
     translate: none;
   }
 
