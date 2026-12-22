@@ -110,10 +110,11 @@
   /* ---- Motion ---- */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-theme: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-press: 120ms;
   --dur-hover: 200ms;
   --dur-reveal: 300ms;
-  --dur-theme: 800ms;
+  --dur-theme: 600ms;
   --stagger: 40ms;
 
   /* ---- Light palette (default) ---- */
@@ -410,7 +411,7 @@ button,
   transform-origin: center;
   rotate: 0deg;
   scale: 1;
-  transition: rotate 700ms var(--ease-theme),
+  transition: rotate 560ms var(--ease-theme),
               scale var(--dur-hover) var(--ease);
 }
 
@@ -432,19 +433,19 @@ button,
 
 .theme-toggle .sun-core {
   transform: scale(1);
-  transition: transform 640ms var(--ease-theme) 40ms;
+  transition: transform 500ms var(--ease-theme) 30ms;
 }
 
 .theme-toggle .sun-rays {
   transform: scale(1) rotate(0deg);
   opacity: 1;
-  transition: transform 620ms var(--ease-theme) 80ms,
-              opacity 420ms var(--ease-theme) 60ms;
+  transition: transform 480ms var(--ease-theme) 60ms,
+              opacity 320ms var(--ease-theme) 40ms;
 }
 
 .theme-toggle .moon-mask {
   transform: translate(16px, -16px);
-  transition: transform 500ms var(--ease-theme) 0ms;
+  transition: transform 420ms var(--ease-theme) 0ms;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -459,13 +460,13 @@ button,
   :root:not([data-theme="light"]) .theme-toggle .sun-rays {
     transform: scale(0.6) rotate(-45deg);
     opacity: 0;
-    transition: transform 360ms var(--ease-theme) 0ms,
-                opacity 240ms var(--ease-theme) 0ms;
+    transition: transform 280ms var(--ease-theme) 0ms,
+                opacity 200ms var(--ease-theme) 0ms;
   }
 
   :root:not([data-theme="light"]) .theme-toggle .moon-mask {
     transform: translate(0, 0);
-    transition: transform 640ms var(--ease-theme) 60ms;
+    transition: transform 500ms var(--ease-theme) 40ms;
   }
 }
 
@@ -480,13 +481,13 @@ button,
 :root[data-theme="dark"] .theme-toggle .sun-rays {
   transform: scale(0.6) rotate(-45deg);
   opacity: 0;
-  transition: transform 360ms var(--ease-theme) 0ms,
-              opacity 240ms var(--ease-theme) 0ms;
+  transition: transform 280ms var(--ease-theme) 0ms,
+              opacity 200ms var(--ease-theme) 0ms;
 }
 
 :root[data-theme="dark"] .theme-toggle .moon-mask {
   transform: translate(0, 0);
-  transition: transform 640ms var(--ease-theme) 60ms;
+  transition: transform 500ms var(--ease-theme) 40ms;
 }
 
 /* ============================================================
