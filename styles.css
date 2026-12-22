@@ -708,9 +708,7 @@ html.is-scrolled .topbar::after {
 .hero {
   display: block;
   text-align: left;
-  padding-bottom: var(--space-4);
   margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-divider);
 }
 
 .hero-identity {
@@ -813,18 +811,24 @@ html.is-scrolled .topbar::after {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-.hero-identity.is-entering,
-.hero-quote.is-entering,
-.hero-actions.is-entering {
-  animation: hero-enter var(--dur-reveal) var(--ease) both;
+.hero-identity.is-entering {
+  --enter-y: 10px;
+  animation: hero-enter 360ms var(--ease) both;
 }
 
-.hero-quote.is-entering { animation-delay: 70ms; }
-.hero-actions.is-entering { animation-delay: 140ms; }
+.hero-quote.is-entering {
+  --enter-y: 8px;
+  animation: hero-enter 320ms var(--ease) 65ms both;
+}
+
+.hero-actions.is-entering {
+  --enter-y: 5px;
+  animation: hero-enter 280ms var(--ease) 115ms both;
+}
 
 @keyframes hero-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, var(--enter-y, 8px), 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .avatar,
@@ -866,7 +870,7 @@ html.is-scrolled .topbar::after {
   width: calc(100% - var(--space-3) - var(--space-3));
   max-width: var(--width-column);
   margin-inline: auto;
-  padding-top: calc(var(--height-topbar) + var(--space-3));
+  padding-top: calc(var(--height-topbar) + 20px);
   padding-bottom: var(--space-5);
   counter-reset: section;
 }
@@ -2409,12 +2413,11 @@ a.minor-row:active {
 
 @media (max-width: 720px) {
   .content-column {
-    padding-top: calc(var(--height-topbar) + var(--space-2));
+    padding-top: calc(var(--height-topbar) + 12px);
     padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
   }
 
   .hero {
-    padding-bottom: var(--space-3);
     margin-bottom: var(--space-3);
   }
 
