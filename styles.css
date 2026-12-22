@@ -983,20 +983,57 @@ html.is-scrolled .topbar::after {
   counter-increment: section;
 }
 
-.section:last-child {
+.section:last-of-type {
   margin-bottom: 0;
 }
 
 .section-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-bottom: var(--space-3);
   font-family: var(--font-mono);
   font-size: var(--size-meta);
   font-weight: var(--weight-normal);
-  color: var(--color-secondary);
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--color-text) 76%, var(--color-bg));
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  margin-left: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--color-divider) 0%,
+    color-mix(in srgb, var(--color-divider) 45%, transparent) 100%
+  );
 }
 
 .content-column > .section > .section-label::before {
-  content: counter(section, decimal-leading-zero) " ";
+  content: counter(section, decimal-leading-zero);
+  font-size: 11px;
+  color: var(--color-secondary);
+  opacity: 0.65;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .section-label::after {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.085) 0%,
+      rgba(255, 255, 255, 0.025) 100%
+    );
+  }
+}
+
+:root[data-theme="dark"] .section-label::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
 }
 
 .divider {
@@ -1763,7 +1800,11 @@ html.is-sheet-open body {
    ============================================================ */
 
 .minor-work {
-  margin-top: var(--space-4);
+  margin-top: 64px;
+}
+
+.minor-heading {
+  margin-bottom: var(--space-1);
 }
 
 .minor-list {
@@ -1772,10 +1813,6 @@ html.is-sheet-open body {
 
 .minor-item {
   border-bottom: 1px solid var(--color-divider);
-}
-
-.minor-item:first-child {
-  border-top: 1px solid var(--color-divider);
 }
 
 .minor-row {
@@ -1849,14 +1886,14 @@ a.minor-row:active {
    Proof rows and connect
    ============================================================ */
 
+#proof .section-label {
+  margin-bottom: var(--space-1);
+}
+
 .proof-row {
   padding-block: var(--space-3);
   border-bottom: 1px solid var(--color-divider);
   transition: transform var(--dur-hover) var(--ease);
-}
-
-.proof-row:first-child {
-  border-top: 1px solid var(--color-divider);
 }
 
 .js .proof-row.reveal.visible {
@@ -2002,7 +2039,7 @@ a.minor-row:active {
   --cg-l4: #216e39;
   --cg-cell-border: rgba(27, 31, 35, 0.06);
   position: relative;
-  margin-top: var(--space-4);
+  margin-top: 56px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -2458,10 +2495,18 @@ a.minor-row:active {
     padding: var(--space-3) var(--space-2) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   }
 
+  .minor-work {
+    margin-top: var(--space-4);
+  }
+
   .minor-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
+  }
+
+  .contrib {
+    margin-top: 40px;
   }
 
   .contrib-frame {
