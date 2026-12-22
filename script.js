@@ -339,6 +339,7 @@
   if (bento && sheet) {
     var cards = Array.prototype.slice.call(bento.querySelectorAll('.bento-card[data-slug]'));
     var panelEl = sheet.querySelector('.project-sheet-panel');
+    var contentEl = document.getElementById('sheet-content');
     var indexEl = document.getElementById('sheet-index');
     var mediaEl = document.getElementById('sheet-media');
     var titleEl = document.getElementById('sheet-title');
@@ -351,6 +352,7 @@
 
     var currentIndex = -1;
     var lastTrigger = null;
+    var sheetContentAnim = null;
 
     function pad2(n) {
       return n < 10 ? '0' + n : String(n);
@@ -457,6 +459,10 @@
     function closeSheet(opts) {
       opts = opts || {};
       if (!sheet.classList.contains('is-open')) return;
+      if (sheetContentAnim) {
+        sheetContentAnim.cancel();
+        sheetContentAnim = null;
+      }
       sheet.classList.remove('is-open');
       sheet.setAttribute('aria-hidden', 'true');
       document.documentElement.classList.remove('is-sheet-open');
@@ -472,7 +478,21 @@
     function stepSheet(delta) {
       if (!cards.length || currentIndex < 0) return;
       var next = (currentIndex + delta + cards.length) % cards.length;
+      if (sheetContentAnim) {
+        sheetContentAnim.cancel();
+        sheetContentAnim = null;
+      }
       renderSheet(next);
+      if (!prefersReducedMotion.matches && contentEl && contentEl.animate) {
+        var shift = delta > 0 ? 14 : -14;
+        sheetContentAnim = contentEl.animate(
+          [
+            { opacity: 0.2, transform: 'translate3d(' + shift + 'px, 0, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          ],
+          { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+      }
       var slug = cards[next].getAttribute('data-slug');
       if (slug) replaceHash('#' + slug);
     }
