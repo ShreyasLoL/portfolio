@@ -1067,18 +1067,23 @@ html.is-sheet-open body {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  margin-bottom: var(--space-2);
+  margin-bottom: 14px;
   border: 1px solid var(--color-divider);
   border-radius: 6px;
   overflow: hidden;
   background-color: var(--color-bg);
   transition: border-color var(--dur-hover) var(--ease),
               transform var(--dur-hover) var(--ease),
-              box-shadow var(--dur-hover) var(--ease);
+              box-shadow var(--dur-hover) var(--ease),
+              scale var(--dur-press) var(--ease);
 }
 
 .bento-card[data-slug] .bento-media {
   cursor: pointer;
+}
+
+.bento-card[data-slug] .bento-media:active {
+  scale: 0.988;
 }
 
 .bento-media::before {
@@ -1486,7 +1491,7 @@ html.is-sheet-open body {
 }
 
 .bento-excerpt {
-  margin-bottom: var(--space-1);
+  margin-bottom: 10px;
   font-size: 15px;
   line-height: 1.5;
   color: color-mix(in srgb, var(--color-text) 74%, var(--color-bg));
@@ -2643,6 +2648,7 @@ a.minor-row:active {
 
   .theme-toggle:hover svg,
   .connect-link:active,
+  .bento-card[data-slug] .bento-media:active,
   .project-sheet-nav:active,
   .project-sheet-close:active {
     scale: 1;
