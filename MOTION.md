@@ -9,10 +9,11 @@ Companion to DESIGN.md. DESIGN.md wins on conflict. Rules here are distilled fro
 ```css
 --ease: cubic-bezier(0.22, 1, 0.36, 1);
 --ease-theme: cubic-bezier(0.37, 0, 0.63, 1); /* smooth sine theme switch */
+--ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* smooth iOS-like sheet curve */
 --dur-press: 120ms;   /* press / active feedback */
 --dur-hover: 200ms;   /* hover, color, small shifts */
 --dur-reveal: 300ms;  /* entrance */
---dur-theme: 800ms;   /* theme switch only */
+--dur-theme: 600ms;   /* theme switch only */
 --stagger: 40ms;      /* per item, max 4 items */
 ```
 
