@@ -918,9 +918,9 @@ window.highlightRepo = function highlightRepo(repo) {
   (function buildFields() {
     for (var gy = 0; gy < GRID; gy++) {
       var ny = gy / GRID_MAX;
-      // Base void: color-picker-level dark violet-black dissolving to exact #000000.
-      var voidY = 1 - smoothstep5(0.0, 0.72, ny);
-      var flankY = 1 - smoothstep5(0.12, 0.68, ny);
+      // Base void: Option 2 Two-Plane dark-purple outer void dissolving to exact #000000.
+      var voidY = 1 - smoothstep5(0.0, 0.56, ny);
+      var flankY = 1 - smoothstep5(0.08, 0.58, ny);
       var rowOff = gy * GRID;
 
       for (var gx = 0; gx < GRID; gx++) {
@@ -947,10 +947,10 @@ window.highlightRepo = function highlightRepo(repo) {
         if (fw > 1) fw = 1;
         else if (fw < 0) fw = 0;
 
-        // Ultra-dark violet-purple (luma ~3.0-4.6 in margins, peak ~[7, 3, 12]).
-        var r = 2.2 * voidY + 4.2 * fw;
-        var g = 1.2 * voidY + 1.8 * fw;
-        var b = 5.2 * voidY + 6.4 * fw;
+        // Option 2 dark-purple outer void (#07040e left, #06040c right, #050309 -> #000000).
+        var r = 3.2 * voidY + 4.4 * fw;
+        var g = 1.8 * voidY + 2.0 * fw;
+        var b = 6.8 * voidY + 7.6 * fw;
 
         var peak = b > r ? b : r;
         var idx = rowOff + gx;
@@ -1095,9 +1095,9 @@ window.highlightRepo = function highlightRepo(repo) {
         var g = g0 + (rowG[gxB] - g0) * fx + ditherG[lutIdx] * mix;
         var b = b0 + (rowB[gxB] - b0) * fx + ditherB[lutIdx] * mix;
 
-        var ri = r < 0 ? 0 : (r > 8 ? 8 : ((r + 0.5) | 0));
-        var gi = g < 0 ? 0 : (g > 4 ? 4 : ((g + 0.5) | 0));
-        var bi = b < 0 ? 0 : (b > 13 ? 13 : ((b + 0.5) | 0));
+        var ri = r < 0 ? 0 : (r > 9 ? 9 : ((r + 0.5) | 0));
+        var gi = g < 0 ? 0 : (g > 5 ? 5 : ((g + 0.5) | 0));
+        var bi = b < 0 ? 0 : (b > 15 ? 15 : ((b + 0.5) | 0));
 
         pixels[pRow + x] = (255 << 24) | (bi << 16) | (gi << 8) | ri;
       }
