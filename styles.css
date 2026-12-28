@@ -120,9 +120,9 @@
   /* ---- Light palette (default) ---- */
   --color-bg: #F5F4F1;
   --color-divider: #E0DFDA;
-  --color-secondary: #5E5D59;
+  --color-secondary: #605C59;
   --color-text: #111110;
-  --color-accent: #2F6F62;
+  --color-accent: #7A1E2E;
 
   /* Native UI (scrollbars, form controls, overscroll) follows the theme. */
   color-scheme: light;
@@ -132,29 +132,29 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --color-bg: #0A0A0B;
-    --color-divider: #1A1A1E;
-    --color-secondary: #8A8890;
-    --color-text: #F0EFEC;
-    --color-accent: #5FB3A0;
+    --color-divider: #1D1B1C;
+    --color-secondary: #8F8A87;
+    --color-text: #F0ECE8;
+    --color-accent: #BC4E64;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
   --color-bg: #0A0A0B;
-  --color-divider: #1A1A1E;
-  --color-secondary: #8A8890;
-  --color-text: #F0EFEC;
-  --color-accent: #5FB3A0;
+  --color-divider: #1D1B1C;
+  --color-secondary: #8F8A87;
+  --color-text: #F0ECE8;
+  --color-accent: #BC4E64;
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
   --color-bg: #F5F4F1;
   --color-divider: #E0DFDA;
-  --color-secondary: #5E5D59;
+  --color-secondary: #605C59;
   --color-text: #111110;
-  --color-accent: #2F6F62;
+  --color-accent: #7A1E2E;
   color-scheme: light;
 }
 
