@@ -193,6 +193,17 @@ body {
 
 /* ---- Dark-mode viewport-fixed dithered void ---- */
 
+@keyframes ambient-breathe {
+  0% {
+    opacity: 0.80;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.032);
+  }
+}
+
 .ambient-field {
   display: none;
   position: fixed;
@@ -201,6 +212,7 @@ body {
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  transform-origin: 0% 0%;
   background:
     radial-gradient(56% 60% at 0% 0%, #16090e, transparent 74%),
     #0A0A0B;
@@ -209,15 +221,18 @@ body {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .ambient-field {
     display: block;
+    animation: ambient-breathe 14s var(--ease-theme) infinite alternate;
   }
 }
 
 :root[data-theme="dark"] .ambient-field {
   display: block;
+  animation: ambient-breathe 14s var(--ease-theme) infinite alternate;
 }
 
 :root[data-theme="light"] .ambient-field {
   display: none;
+  animation: none;
 }
 
 .site-main {
@@ -2636,6 +2651,14 @@ a.minor-row:active {
   .theme-toggle svg,
   .theme-toggle svg * {
     transition: none !important;
+  }
+
+  .ambient-field,
+  :root[data-theme="dark"] .ambient-field,
+  :root:not([data-theme="light"]) .ambient-field {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }
 
