@@ -913,7 +913,7 @@ html.is-scrolled .topbar::after {
   counter-reset: section;
 }
 
-/* Dark-mode Two-Plane center stage with brushed titanium specular rails */
+/* Dark-mode borderless center stage melting seamlessly into burgundy fumes */
 @media (min-width: 721px) and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .content-column {
     position: relative;
@@ -921,43 +921,8 @@ html.is-scrolled .topbar::after {
     max-width: calc(var(--width-column) + 64px);
     padding-inline: 32px;
     min-height: 100svh;
-    background:
-      radial-gradient(62% 240px at 16% 0%, rgba(196, 152, 162, 0.026), transparent 72%),
-      var(--color-bg);
-    border-left: 0;
-    border-right: 0;
-  }
-
-  :root:not([data-theme="light"]) .content-column::before,
-  :root:not([data-theme="light"]) .content-column::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    pointer-events: none;
-  }
-
-  :root:not([data-theme="light"]) .content-column::before {
-    left: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(224, 206, 208, 0.15) 0%,
-      rgba(218, 212, 206, 0.085) 180px,
-      rgba(255, 255, 255, 0.048) 440px,
-      rgba(255, 255, 255, 0.032) 100%
-    );
-  }
-
-  :root:not([data-theme="light"]) .content-column::after {
-    right: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(218, 212, 206, 0.095) 0%,
-      rgba(255, 255, 255, 0.058) 180px,
-      rgba(255, 255, 255, 0.046) 440px,
-      rgba(255, 255, 255, 0.032) 100%
-    );
+    background-color: var(--color-bg);
+    border: 0;
   }
 }
 
@@ -968,42 +933,41 @@ html.is-scrolled .topbar::after {
     max-width: calc(var(--width-column) + 64px);
     padding-inline: 32px;
     min-height: 100svh;
-    background:
-      radial-gradient(62% 240px at 16% 0%, rgba(196, 152, 162, 0.026), transparent 72%),
-      var(--color-bg);
-    border-left: 0;
-    border-right: 0;
+    background-color: var(--color-bg);
+    border: 0;
   }
+}
 
-  :root[data-theme="dark"] .content-column::before,
-  :root[data-theme="dark"] .content-column::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    pointer-events: none;
-  }
-
-  :root[data-theme="dark"] .content-column::before {
-    left: 0;
+@media (min-width: 1008px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .content-column {
+    width: min(100%, calc(var(--width-column) + 128px));
+    max-width: calc(var(--width-column) + 128px);
+    padding-inline: 64px;
     background: linear-gradient(
-      180deg,
-      rgba(224, 206, 208, 0.15) 0%,
-      rgba(218, 212, 206, 0.085) 180px,
-      rgba(255, 255, 255, 0.048) 440px,
-      rgba(255, 255, 255, 0.032) 100%
+      90deg,
+      transparent 0%,
+      rgba(10, 10, 11, 0.82) 34px,
+      var(--color-bg) 64px,
+      var(--color-bg) calc(100% - 64px),
+      rgba(10, 10, 11, 0.82) calc(100% - 34px),
+      transparent 100%
     );
   }
+}
 
-  :root[data-theme="dark"] .content-column::after {
-    right: 0;
+@media (min-width: 1008px) {
+  :root[data-theme="dark"] .content-column {
+    width: min(100%, calc(var(--width-column) + 128px));
+    max-width: calc(var(--width-column) + 128px);
+    padding-inline: 64px;
     background: linear-gradient(
-      180deg,
-      rgba(218, 212, 206, 0.095) 0%,
-      rgba(255, 255, 255, 0.058) 180px,
-      rgba(255, 255, 255, 0.046) 440px,
-      rgba(255, 255, 255, 0.032) 100%
+      90deg,
+      transparent 0%,
+      rgba(10, 10, 11, 0.82) 34px,
+      var(--color-bg) 64px,
+      var(--color-bg) calc(100% - 64px),
+      rgba(10, 10, 11, 0.82) calc(100% - 34px),
+      transparent 100%
     );
   }
 }
