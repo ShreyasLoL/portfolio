@@ -1119,9 +1119,9 @@ window.highlightRepo = function highlightRepo(repo) {
         var g = g0 + (rowG[gxB] - g0) * fx + ditherG[lutIdx] * mix;
         var b = b0 + (rowB[gxB] - b0) * fx + ditherB[lutIdx] * mix;
 
-        var ri = r < 0 ? 0 : (r > 24 ? 24 : ((r + 0.5) | 0));
-        var gi = g < 0 ? 0 : (g > 10 ? 10 : ((g + 0.5) | 0));
-        var bi = b < 0 ? 0 : (b > 16 ? 16 : ((b + 0.5) | 0));
+        var ri = r < 0 ? 0 : (r > 33 ? 33 : ((r + 0.5) | 0));
+        var gi = g < 0 ? 0 : (g > 14 ? 14 : ((g + 0.5) | 0));
+        var bi = b < 0 ? 0 : (b > 22 ? 22 : ((b + 0.5) | 0));
 
         pixels[pRow + x] = (255 << 24) | (bi << 16) | (gi << 8) | ri;
       }
