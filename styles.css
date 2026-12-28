@@ -743,14 +743,6 @@ html.is-scrolled .topbar::before {
   letter-spacing: 0.08em;
 }
 
-.hero-edu {
-  margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--color-secondary) 85%, var(--color-bg));
-}
-
 .hero-quote {
   margin-top: var(--space-3);
   font-size: clamp(18px, 2.1vw, 22px);
@@ -765,6 +757,7 @@ html.is-scrolled .topbar::before {
 }
 
 .hero-actions {
+  flex-wrap: wrap;
   margin-top: 20px;
   gap: 10px;
 }
@@ -814,6 +807,49 @@ html.is-scrolled .topbar::before {
 :root[data-theme="dark"] .hero-actions .connect-link {
   border-color: rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.hero-location {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  margin-left: 4px;
+  padding-left: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--size-meta);
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--color-text) 64%, var(--color-bg));
+  user-select: none;
+}
+
+.hero-location::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 18px;
+  transform: translateY(-50%);
+  background-color: var(--color-divider);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero-location::before {
+    background-color: rgba(255, 255, 255, 0.10);
+  }
+}
+
+:root[data-theme="dark"] .hero-location::before {
+  background-color: rgba(255, 255, 255, 0.10);
+}
+
+.hero-location svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--color-secondary);
 }
 
 .hero-identity.is-entering {
