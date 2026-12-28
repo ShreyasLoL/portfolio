@@ -918,46 +918,70 @@ window.highlightRepo = function highlightRepo(repo) {
   (function buildFields() {
     for (var gy = 0; gy < GRID; gy++) {
       var ny = gy / GRID_MAX;
-      // Base void: Option 2 Two-Plane dark-purple outer void dissolving to exact #000000.
-      var voidY = 1 - smoothstep5(0.0, 0.56, ny);
-      var flankY = 1 - smoothstep5(0.08, 0.58, ny);
+      // Quintic vertical falloff: upper fume veil dissolves cleanly to exact #000000.
+      var upperY = 1 - smoothstep5(0.0, 0.68, ny);
+      var rightY = 1 - smoothstep5(0.04, 0.56, ny);
       var rowOff = gy * GRID;
 
       for (var gx = 0; gx < GRID; gx++) {
         var nx = gx / GRID_MAX;
 
-        // 1-step domain warp so the subtle flank whisper flows organically.
-        var wx = (fbm2(nx * 2.4 + 1.1, ny * 2.4 + 0.7, 17) - 0.5) * 0.34;
-        var wy = (fbm2(nx * 2.4 + 6.3, ny * 2.4 + 4.1, 41) - 0.5) * 0.28;
-        var ux = nx + wx;
-        var uy = ny + wy;
+        // 2-step domain warp to form organic rising/drifting fume veils instead of flat blobs.
+        var w1x = (fbm2(nx * 2.2 + 1.3, ny * 2.0 + 0.7, 17) - 0.5) * 0.34;
+        var w1y = (fbm2(nx * 2.2 + 5.7, ny * 2.0 + 3.9, 41) - 0.5) * 0.28;
+        var ux = nx + w1x;
+        var uy = ny + w1y;
 
-        var rib = fbm2(ux * 2.6 + 2.1, uy * 2.2 + 1.5, 67);
-        var organic = 0.55 + 0.55 * rib;
+        var w2x = (fbm2(ux * 3.1 + 2.4, uy * 2.8 + 1.1, 83) - 0.5) * 0.16;
+        var w2y = (fbm2(ux * 3.1 + 7.1, uy * 2.8 + 4.6, 107) - 0.5) * 0.14;
+        var vx = ux + w2x;
+        var vy = uy + w2y;
 
-        var pL = pool(ux, uy, 0.07, 0.12, 0.44, 0.48) * 0.92;
-        var pR = pool(ux, uy, 0.93, 0.16, 0.42, 0.46) * 0.72;
-        var pools = 1 - (1 - pL) * (1 - pR);
+        // Soft smoky veil ribbons (inverted gentle ridge + fBm body).
+        var nBody = fbm2(vx * 2.5 + 1.8, vy * 2.2 + 1.2, 67);
+        var veil = 1 - Math.abs(fbm2(vx * 2.9 + 4.3, vy * 2.6 + 2.7, 131) - 0.5) * 1.45;
+        if (veil < 0) veil = 0;
+        var fumeTex = 0.52 + 0.48 * (0.55 * nBody + 0.45 * veil);
 
-        // Concentrate the subtle violet whisper in outer flanks; keep center calm.
-        var centerDist = Math.abs(nx - 0.5) * 2.1;
-        var flank = 0.25 + 0.75 * smoothstep(centerDist < 1 ? centerDist : 1);
+        // Primary diagonal burgundy fume sweeping down the left flank, plus quieter right wisp.
+        var diag = ux * 0.76 + uy * 0.80;
+        var leftSweep = (1 - smoothstep5(0.02, 0.80, diag)) * upperY;
+        var leftPocket = pool(ux, uy, 0.08, 0.16, 0.48, 0.56) * upperY;
+        var primary = (0.52 * leftSweep + 0.56 * leftPocket) * fumeTex;
 
-        var fw = pools * organic * flank * flankY;
-        if (fw > 1) fw = 1;
-        else if (fw < 0) fw = 0;
+        var rightPocket = pool(ux, uy, 0.93, 0.18, 0.42, 0.48) * rightY * fumeTex * 0.58;
 
-        // Option 2 dark-purple outer void (#07040e left, #06040c right, #050309 -> #000000).
-        var r = 3.2 * voidY + 4.4 * fw;
-        var g = 1.8 * voidY + 2.0 * fw;
-        var b = 6.8 * voidY + 7.6 * fw;
+        var p = primary > 1 ? 1 : (primary < 0 ? 0 : primary);
+        var q = rightPocket > 1 ? 1 : (rightPocket < 0 ? 0 : rightPocket);
+        var density = 1 - (1 - p) * (1 - q);
 
-        var peak = b > r ? b : r;
+        // Independent slow hue-drift field blending 3 analogous dark wine-smoke tones:
+        //   0.0 -> midnight plum-garnet  (15.5, 6.2, 13.5)
+        //   0.5 -> aged claret burgundy  (22.0, 6.4, 10.6)
+        //   1.0 -> smoked oxblood-ember  (19.5, 8.2,  8.6)
+        var hMix = fbm2(vx * 1.9 + 9.2, vy * 1.8 + 3.4, 173);
+        var rBase, gBase, bBase;
+        if (hMix < 0.5) {
+          var t0 = hMix * 2;
+          rBase = 15.5 + (22.0 - 15.5) * t0;
+          gBase = 6.2 + (6.4 - 6.2) * t0;
+          bBase = 13.5 + (10.6 - 13.5) * t0;
+        } else {
+          var t1 = (hMix - 0.5) * 2;
+          rBase = 22.0 + (19.5 - 22.0) * t1;
+          gBase = 6.4 + (8.2 - 6.4) * t1;
+          bBase = 10.6 + (8.6 - 10.6) * t1;
+        }
+
+        var r = rBase * density;
+        var g = gBase * density;
+        var b = bBase * density;
+
         var idx = rowOff + gx;
         fieldR[idx] = r;
         fieldG[idx] = g;
         fieldB[idx] = b;
-        fieldMix[idx] = peak <= 0.35 ? 0 : (peak < 3.0 ? (peak - 0.35) / 2.65 : 1.0);
+        fieldMix[idx] = r <= 0.45 ? 0 : (r < 4.5 ? (r - 0.45) / 4.05 : 1.0);
       }
     }
   })();
