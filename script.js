@@ -1117,3 +1117,170 @@ window.highlightRepo = function highlightRepo(repo) {
     resizeTimer = window.setTimeout(renderAmbient, 250);
   }, { passive: true });
 })();
+
+/* ============================================================
+   Email menu unit: client picker popover and copy-to-clipboard
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var wrap = document.querySelector('.email-menu-wrap');
+  var trigger = wrap ? wrap.querySelector('.email-trigger') : null;
+  var menu = document.getElementById('email-menu');
+  if (!wrap || !trigger || !menu) return;
+
+  var rawHref = (trigger.getAttribute('href') || '').trim();
+  var email = (trigger.getAttribute('data-email') || '').trim()
+    || (rawHref.indexOf('mailto:') === 0 ? rawHref.slice(7).split('?')[0].trim() : '');
+  var items = Array.prototype.slice.call(menu.querySelectorAll('.email-menu-item'));
+  var copyBtn = menu.querySelector('[data-email-copy]');
+  var copyLabel = copyBtn ? copyBtn.querySelector('.email-copy-label') : null;
+  var copyHint = copyBtn ? copyBtn.querySelector('.email-menu-hint') : null;
+  var defaultCopyLabel = copyLabel ? copyLabel.textContent : 'Copy email';
+  var defaultCopyHint = copyHint ? copyHint.textContent : 'copy';
+  var resetTimer = 0;
+  var closeTimer = 0;
+
+  if (email) {
+    var encoded = encodeURIComponent(email);
+    var gmail = menu.querySelector('[data-email-client="gmail"]');
+    var outlook = menu.querySelector('[data-email-client="outlook"]');
+    var mailto = menu.querySelector('[data-email-client="mailto"]');
+    if (gmail) gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encoded;
+    if (outlook) outlook.href = 'https://outlook.live.com/mail/0/deeplink/compose?to=' + encoded;
+    if (mailto) mailto.href = 'mailto:' + email;
+    trigger.href = 'mailto:' + email;
+  }
+
+  function isOpen() {
+    return menu.classList.contains('is-open');
+  }
+
+  function openMenu(focusFirst) {
+    window.clearTimeout(closeTimer);
+    wrap.classList.add('is-open');
+    menu.classList.add('is-open');
+    trigger.setAttribute('aria-expanded', 'true');
+    menu.setAttribute('aria-hidden', 'false');
+    menu.inert = false;
+    if (focusFirst && items.length) {
+      items[0].focus();
+    }
+  }
+
+  function closeMenu(restoreFocus) {
+    window.clearTimeout(closeTimer);
+    if (!isOpen()) return;
+    wrap.classList.remove('is-open');
+    menu.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+    menu.setAttribute('aria-hidden', 'true');
+    menu.inert = true;
+    if (restoreFocus) {
+      trigger.focus();
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    ta.style.pointerEvents = 'none';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+    } catch (e) { }
+    document.body.removeChild(ta);
+  }
+
+  function markCopied() {
+    if (!copyBtn) return;
+    window.clearTimeout(resetTimer);
+    window.clearTimeout(closeTimer);
+    copyBtn.classList.add('is-copied');
+    if (copyLabel) copyLabel.textContent = 'Copied \u2713';
+    if (copyHint) copyHint.textContent = 'copied';
+    closeTimer = window.setTimeout(function () {
+      closeMenu(false);
+    }, 900);
+    resetTimer = window.setTimeout(function () {
+      copyBtn.classList.remove('is-copied');
+      if (copyLabel) copyLabel.textContent = defaultCopyLabel;
+      if (copyHint) copyHint.textContent = defaultCopyHint;
+    }, 1600);
+  }
+
+  trigger.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    if (isOpen()) {
+      closeMenu(false);
+    } else {
+      openMenu(false);
+    }
+  });
+
+  trigger.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      openMenu(true);
+    }
+  });
+
+  items.forEach(function (item) {
+    if (item.tagName === 'A') {
+      item.addEventListener('click', function () {
+        closeMenu(false);
+      });
+    }
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      if (!email) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(markCopied, function () {
+          fallbackCopy(email);
+          markCopied();
+        });
+      } else {
+        fallbackCopy(email);
+        markCopied();
+      }
+    });
+  }
+
+  menu.addEventListener('keydown', function (e) {
+    if (!items.length) return;
+    var idx = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[(idx + 1) % items.length].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(idx - 1 + items.length) % items.length].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      items[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      items[items.length - 1].focus();
+    }
+  });
+
+  document.addEventListener('pointerdown', function (e) {
+    if (isOpen() && !wrap.contains(e.target)) {
+      closeMenu(false);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && isOpen()) {
+      e.preventDefault();
+      closeMenu(true);
+    }
+  });
+})();
