@@ -847,7 +847,7 @@ window.highlightRepo = function highlightRepo(repo) {
 })();
 
 /* ============================================================
-   Ambient field unit: viewport-fixed dithered purple-to-black void
+   Ambient field unit: viewport-fixed isoluminant burgundy corner veil
    ============================================================ */
 (function () {
   'use strict';
@@ -858,7 +858,7 @@ window.highlightRepo = function highlightRepo(repo) {
   var ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return;
 
-  var ZERO_ABGR = (255 << 24); // #000000
+  var BASE_ABGR = (255 << 24) | (11 << 16) | (10 << 8) | 10; // #0A0A0B
   var GRID = 128;
   var GRID_MAX = GRID - 1;
 
@@ -900,16 +900,7 @@ window.highlightRepo = function highlightRepo(repo) {
       + 0.32 * valueNoise2D(x * 2.13 + 3.7, y * 2.13 + 1.9, seed + 29);
   }
 
-  function pool(nx, ny, cx, cy, rx, ry) {
-    var dx = (nx - cx) / rx;
-    var dy = (ny - cy) / ry;
-    var dist2 = dx * dx + dy * dy;
-    if (dist2 >= 1) return 0;
-    var t = 1 - dist2;
-    return t * t * (3 - 2 * t);
-  }
-
-  // Precompute target RGB + dither-mix fields once on 128x128 grid.
+  // Precompute isoluminant RGB + dither-mix fields once on a 128x128 grid.
   var fieldR = new Float32Array(GRID * GRID);
   var fieldG = new Float32Array(GRID * GRID);
   var fieldB = new Float32Array(GRID * GRID);
@@ -918,70 +909,59 @@ window.highlightRepo = function highlightRepo(repo) {
   (function buildFields() {
     for (var gy = 0; gy < GRID; gy++) {
       var ny = gy / GRID_MAX;
-      // Quintic vertical falloff: upper fume veil dissolves cleanly to exact #000000.
-      var upperY = 1 - smoothstep5(0.0, 0.72, ny);
-      var rightY = 1 - smoothstep5(0.04, 0.60, ny);
       var rowOff = gy * GRID;
 
       for (var gx = 0; gx < GRID; gx++) {
         var nx = gx / GRID_MAX;
 
-        // 2-step domain warp to form organic rising/drifting fume veils instead of flat blobs.
-        var w1x = (fbm2(nx * 2.2 + 1.3, ny * 2.0 + 0.7, 17) - 0.5) * 0.34;
-        var w1y = (fbm2(nx * 2.2 + 5.7, ny * 2.0 + 3.9, 41) - 0.5) * 0.28;
+        // 2-step domain warp for organic smoky fume veils.
+        var w1x = (fbm2(nx * 2.1 + 1.3, ny * 2.0 + 0.7, 17) - 0.5) * 0.30;
+        var w1y = (fbm2(nx * 2.1 + 5.7, ny * 2.0 + 3.9, 41) - 0.5) * 0.26;
         var ux = nx + w1x;
         var uy = ny + w1y;
 
-        var w2x = (fbm2(ux * 3.1 + 2.4, uy * 2.8 + 1.1, 83) - 0.5) * 0.16;
-        var w2y = (fbm2(ux * 3.1 + 7.1, uy * 2.8 + 4.6, 107) - 0.5) * 0.14;
+        var w2x = (fbm2(ux * 3.0 + 2.4, uy * 2.7 + 1.1, 83) - 0.5) * 0.14;
+        var w2y = (fbm2(ux * 3.0 + 7.1, uy * 2.7 + 4.6, 107) - 0.5) * 0.12;
         var vx = ux + w2x;
         var vy = uy + w2y;
 
-        // Soft smoky veil ribbons (inverted gentle ridge + fBm body).
-        var nBody = fbm2(vx * 2.5 + 1.8, vy * 2.2 + 1.2, 67);
-        var veil = 1 - Math.abs(fbm2(vx * 2.9 + 4.3, vy * 2.6 + 2.7, 131) - 0.5) * 1.45;
+        // Soft smoky veil ribbons (gentle ridge + fBm body).
+        var nBody = fbm2(vx * 2.4 + 1.8, vy * 2.1 + 1.2, 67);
+        var veil = 1 - Math.abs(fbm2(vx * 2.8 + 4.3, vy * 2.5 + 2.7, 131) - 0.5) * 1.4;
         if (veil < 0) veil = 0;
-        var fumeTex = 0.52 + 0.48 * (0.55 * nBody + 0.45 * veil);
+        var fumeTex = 0.62 + 0.38 * (0.55 * nBody + 0.45 * veil);
 
-        // Primary diagonal burgundy fume sweeping down the left flank, plus quieter right wisp.
-        var diag = ux * 0.76 + uy * 0.80;
-        var leftSweep = (1 - smoothstep5(0.02, 0.80, diag)) * upperY;
-        var leftPocket = pool(ux, uy, 0.08, 0.16, 0.48, 0.56) * upperY;
-        var primary = (0.52 * leftSweep + 0.56 * leftPocket) * fumeTex;
+        // Option A: elliptical top-left corner veil melting into uniform #0A0A0B.
+        var d = Math.hypot(ux * 1.18, uy * 1.55);
+        var corner = 1 - smoothstep5(0.05, 0.96, d);
+        var density = corner * fumeTex;
+        if (density > 1) density = 1;
+        else if (density < 0) density = 0;
 
-        var rightPocket = pool(ux, uy, 0.93, 0.18, 0.42, 0.48) * rightY * fumeTex * 0.64;
-
-        var p = primary > 1 ? 1 : (primary < 0 ? 0 : primary);
-        var q = rightPocket > 1 ? 1 : (rightPocket < 0 ? 0 : rightPocket);
-        var density = 1 - (1 - p) * (1 - q);
-
-        // Independent slow hue-drift field blending 3 analogous dark wine-smoke tones:
-        //   0.0 -> midnight plum-garnet  (21.5,  8.4, 18.5)
-        //   0.5 -> aged claret burgundy  (30.5,  8.8, 14.8)
-        //   1.0 -> smoked oxblood-ember  (27.0, 11.2, 11.8)
-        var hMix = fbm2(vx * 1.9 + 9.2, vy * 1.8 + 3.4, 173);
-        var rBase, gBase, bBase;
+        // Isoluminant 3-tone wine-smoke targets (all within ~0.6 luma of #0A0A0B's 10.07):
+        //   0.0 -> midnight plum-garnet  (17.5, 7.6, 15.8)
+        //   0.5 -> aged claret burgundy  (22.5, 6.8, 11.4)
+        //   1.0 -> smoked oxblood-ember  (20.5, 7.8,  9.6)
+        var hMix = fbm2(vx * 1.8 + 9.2, vy * 1.7 + 3.4, 173);
+        var tR, tG, tB;
         if (hMix < 0.5) {
           var t0 = hMix * 2;
-          rBase = 21.5 + (30.5 - 21.5) * t0;
-          gBase = 8.4 + (8.8 - 8.4) * t0;
-          bBase = 18.5 + (14.8 - 18.5) * t0;
+          tR = 17.5 + (22.5 - 17.5) * t0;
+          tG = 7.6 + (6.8 - 7.6) * t0;
+          tB = 15.8 + (11.4 - 15.8) * t0;
         } else {
           var t1 = (hMix - 0.5) * 2;
-          rBase = 30.5 + (27.0 - 30.5) * t1;
-          gBase = 8.8 + (11.2 - 8.8) * t1;
-          bBase = 14.8 + (11.8 - 14.8) * t1;
+          tR = 22.5 + (20.5 - 22.5) * t1;
+          tG = 6.8 + (7.8 - 6.8) * t1;
+          tB = 11.4 + (9.6 - 11.4) * t1;
         }
 
-        var r = rBase * density;
-        var g = gBase * density;
-        var b = bBase * density;
-
         var idx = rowOff + gx;
-        fieldR[idx] = r;
-        fieldG[idx] = g;
-        fieldB[idx] = b;
-        fieldMix[idx] = r <= 0.45 ? 0 : (r < 4.5 ? (r - 0.45) / 4.05 : 1.0);
+        fieldR[idx] = 10.0 + (tR - 10.0) * density;
+        fieldG[idx] = 10.0 + (tG - 10.0) * density;
+        fieldB[idx] = 11.0 + (tB - 11.0) * density;
+        // Pure flat #0A0A0B beyond the veil (mix=0); smooth TPDF dither across the entire corner veil.
+        fieldMix[idx] = density <= 0.002 ? 0 : (density < 0.12 ? density / 0.12 : 1.0);
       }
     }
   })();
@@ -1092,7 +1072,7 @@ window.highlightRepo = function highlightRepo(repo) {
       }
 
       if (rowMaxMix <= 0.005) {
-        pixels.fill(ZERO_ABGR, pRow, pRow + w);
+        pixels.fill(BASE_ABGR, pRow, pRow + w);
         continue;
       }
 
@@ -1106,7 +1086,7 @@ window.highlightRepo = function highlightRepo(repo) {
         var m0 = rowMix[gxA];
         var mix = m0 + (rowMix[gxB] - m0) * fx;
         if (mix <= 0.005) {
-          pixels[pRow + x] = ZERO_ABGR;
+          pixels[pRow + x] = BASE_ABGR;
           continue;
         }
 
