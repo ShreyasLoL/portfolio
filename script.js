@@ -966,7 +966,7 @@ window.highlightRepo = function highlightRepo(repo) {
     }
   })();
 
-  // Precompute 128x128 orthogonal IGN + R2 dither LUT tuned for ultra-low luma smoothness.
+  // Precompute 128x128 orthogonal IGN TPDF dither LUT tuned for ultra-low luma smoothness.
   var LUT_SIZE = 128;
   var LUT_MASK = LUT_SIZE - 1;
   var ditherR = new Float32Array(LUT_SIZE * LUT_SIZE);
@@ -977,8 +977,6 @@ window.highlightRepo = function highlightRepo(repo) {
     for (var ly = 0; ly < LUT_SIZE; ly++) {
       var ry1 = 0.00583715 * ly;
       var ry2 = 0.06711056 * ly;
-      var ry3 = 0.56984029 * ly;
-      var ry4 = 0.75487767 * ly + 0.371;
       var row = ly * LUT_SIZE;
 
       for (var lx = 0; lx < LUT_SIZE; lx++) {
@@ -990,20 +988,11 @@ window.highlightRepo = function highlightRepo(repo) {
         p2 = (p2 - (p2 | 0)) * 52.9829189;
         var n2 = p2 - (p2 | 0);
 
-        var p3 = 0.75487767 * lx + ry3;
-        var n3 = p3 - (p3 | 0);
-
-        var p4 = 0.56984029 * lx + ry4;
-        var n4 = p4 - (p4 | 0);
-
-        var luma = (n1 + n2 - 1.0) * 1.15;
-        var micro = (n3 - 0.5) * 0.45;
-        var grain = luma + micro;
-
+        var tpdf = (n1 + n2 - 1.0) * 0.78;
         var k = row + lx;
-        ditherR[k] = grain * 1.0;
-        ditherG[k] = grain * 0.55;
-        ditherB[k] = grain * 0.78;
+        ditherR[k] = tpdf;
+        ditherG[k] = tpdf * 0.85;
+        ditherB[k] = tpdf * 0.92;
       }
     }
   })();
@@ -1099,9 +1088,9 @@ window.highlightRepo = function highlightRepo(repo) {
         var g = g0 + (rowG[gxB] - g0) * fx + ditherG[lutIdx] * mix;
         var b = b0 + (rowB[gxB] - b0) * fx + ditherB[lutIdx] * mix;
 
-        var ri = r < 0 ? 0 : (r > 33 ? 33 : ((r + 0.5) | 0));
-        var gi = g < 0 ? 0 : (g > 14 ? 14 : ((g + 0.5) | 0));
-        var bi = b < 0 ? 0 : (b > 22 ? 22 : ((b + 0.5) | 0));
+        var ri = r < 0 ? 0 : (r > 26 ? 26 : ((r + 0.5) | 0));
+        var gi = g < 0 ? 0 : (g > 12 ? 12 : ((g + 0.5) | 0));
+        var bi = b < 0 ? 0 : (b > 18 ? 18 : ((b + 0.5) | 0));
 
         pixels[pRow + x] = (255 << 24) | (bi << 16) | (gi << 8) | ri;
       }
