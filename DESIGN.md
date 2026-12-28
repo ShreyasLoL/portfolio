@@ -24,10 +24,10 @@ CSS variables only, never hard-coded in components.
 | Token | Light | Dark |
 |---|---|---|
 | `--color-bg` | `#F5F4F1` | `#0A0A0B` |
-| `--color-divider` | `#E0DFDA` | `#1A1A1E` |
-| `--color-secondary` | `#5E5D59` | `#8A8890` |
-| `--color-text` | `#111110` | `#F0EFEC` |
-| `--color-accent` | `#2F6F62` | `#5FB3A0` |
+| `--color-divider` | `#E0DFDA` | `#1D1B1C` |
+| `--color-secondary` | `#605C59` | `#8F8A87` |
+| `--color-text` | `#111110` | `#F0ECE8` |
+| `--color-accent` | `#7A1E2E` | `#BC4E64` |
 
 Accent is used for hover, the active navigation dot, active work tabs, the theme toggle focus indicator, and `::selection`. Default to system preference via `prefers-color-scheme`, with a persisted toggle. `color-scheme` follows the active theme so scrollbars, form controls, and overscroll match.
 
@@ -91,7 +91,7 @@ The active section in the numbered navigation follows section entry and sets `ar
 
 - **Type:** Newsreader + JetBrains Mono. Serif for voice, mono for metadata.
 - **Light background:** paper and ink, high contrast.
-- **Accent:** verdigris, used sparingly.
+- **Accent:** archival burgundy (`#7A1E2E`) on paper and aged claret (`#BC4E64`) paired with brushed titanium rails and warm bone-titanium ink on dark obsidian, used sparingly.
 - **Toggle:** icon-only sun/moon morph, placed at the fixed top-right.
 - **Avatar:** small, circular, full color. It reads as a person, not a decoration.
 - **Favicon:** the avatar, square.
