@@ -202,9 +202,8 @@ body {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(54% 52% at 6% 10%, #1d0a11, transparent 74%),
-    radial-gradient(42% 40% at 94% 12%, #13070d, transparent 70%),
-    linear-gradient(180deg, #0a0407 0%, #020102 46%, #000000 100%);
+    radial-gradient(56% 60% at 0% 0%, #16090e, transparent 74%),
+    #0A0A0B;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -873,85 +872,6 @@ html.is-scrolled .topbar::after {
   padding-top: calc(var(--height-topbar) + 20px);
   padding-bottom: var(--space-5);
   counter-reset: section;
-}
-
-/* Dark-mode borderless center stage melting seamlessly into burgundy fumes */
-@media (min-width: 721px) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .content-column {
-    position: relative;
-    width: min(100%, calc(var(--width-column) + 64px));
-    max-width: calc(var(--width-column) + 64px);
-    padding-inline: 32px;
-    min-height: 100svh;
-    background-color: var(--color-bg);
-    border: 0;
-  }
-}
-
-@media (min-width: 721px) {
-  :root[data-theme="dark"] .content-column {
-    position: relative;
-    width: min(100%, calc(var(--width-column) + 64px));
-    max-width: calc(var(--width-column) + 64px);
-    padding-inline: 32px;
-    min-height: 100svh;
-    background-color: var(--color-bg);
-    border: 0;
-  }
-}
-
-@media (min-width: 1008px) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .content-column {
-    width: min(100%, calc(var(--width-column) + 128px));
-    max-width: calc(var(--width-column) + 128px);
-    padding-inline: 64px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(10, 10, 11, 0.82) 34px,
-      var(--color-bg) 64px,
-      var(--color-bg) calc(100% - 64px),
-      rgba(10, 10, 11, 0.82) calc(100% - 34px),
-      transparent 100%
-    );
-  }
-}
-
-@media (min-width: 1008px) {
-  :root[data-theme="dark"] .content-column {
-    width: min(100%, calc(var(--width-column) + 128px));
-    max-width: calc(var(--width-column) + 128px);
-    padding-inline: 64px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(10, 10, 11, 0.82) 34px,
-      var(--color-bg) 64px,
-      var(--color-bg) calc(100% - 64px),
-      rgba(10, 10, 11, 0.82) calc(100% - 34px),
-      transparent 100%
-    );
-  }
-}
-
-@media (max-width: 720px) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .content-column {
-    width: 100%;
-    padding-inline: var(--space-2);
-    background-color: var(--color-bg);
-    border-left: 0;
-    border-right: 0;
-  }
-}
-
-@media (max-width: 720px) {
-  :root[data-theme="dark"] .content-column {
-    width: 100%;
-    padding-inline: var(--space-2);
-    background-color: var(--color-bg);
-    border-left: 0;
-    border-right: 0;
-  }
 }
 
 .section {
