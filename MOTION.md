@@ -63,7 +63,7 @@ Animate in proportion to how rarely it happens. Theme switch: rare, so 600ms and
 - Durations over 300ms outside the theme switch
 - Different easing curves in different components
 
-Exemptions (per DESIGN.md): the hero load entrance (150ms stagger) and the GitHub contribution heatmap's diagonal opacity wave (8ms step across the grid).
+Exemptions (per DESIGN.md): the hero load entrance (150ms stagger), the GitHub contribution heatmap's diagonal opacity wave (8ms step across the grid), and the subliminal 14s dark-mode `.ambient-field` GPU-composited breathing cycle (`opacity: 0.80 ↔ 1`, `scale(1 ↔ 1.032)`, disabled in light mode and reduced motion).
 
 ## 8. Review pass (run before every commit that touches motion)
 
