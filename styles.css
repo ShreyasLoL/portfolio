@@ -520,69 +520,60 @@ button,
 .topbar::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 -48px;
   z-index: 0;
-  background: var(--color-bg);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-bg) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg) 76%, transparent) 52%,
+    transparent 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 44%,
+    rgba(0, 0, 0, 0.78) 58%,
+    rgba(0, 0, 0, 0.42) 74%,
+    rgba(0, 0, 0, 0.14) 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 44%,
+    rgba(0, 0, 0, 0.78) 58%,
+    rgba(0, 0, 0, 0.42) 74%,
+    rgba(0, 0, 0, 0.14) 88%,
+    transparent 100%
+  );
   opacity: 0;
-  transition: opacity var(--dur-hover) var(--ease);
+  transition: opacity var(--dur-reveal) var(--ease);
   pointer-events: none;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .topbar::before {
-    background: rgba(10, 10, 11, 0.84);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-}
-
-:root[data-theme="dark"] .topbar::before {
-  background: rgba(10, 10, 11, 0.84);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.topbar::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--color-divider) 14%,
-    var(--color-divider) 86%,
-    transparent 100%
-  );
-  opacity: 0;
-  transition: opacity var(--dur-hover) var(--ease);
-  pointer-events: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .topbar::after {
     background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.065) 18%,
-      rgba(255, 255, 255, 0.065) 82%,
-      transparent 100%
+      to bottom,
+      rgba(10, 10, 11, 0.64) 0%,
+      rgba(10, 10, 11, 0.36) 54%,
+      rgba(10, 10, 11, 0) 100%
     );
   }
 }
 
-:root[data-theme="dark"] .topbar::after {
+:root[data-theme="dark"] .topbar::before {
   background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.065) 18%,
-    rgba(255, 255, 255, 0.065) 82%,
-    transparent 100%
+    to bottom,
+    rgba(10, 10, 11, 0.64) 0%,
+    rgba(10, 10, 11, 0.36) 54%,
+    rgba(10, 10, 11, 0) 100%
   );
 }
 
-html.is-scrolled .topbar::before,
-html.is-scrolled .topbar::after {
+html.is-scrolled .topbar::before {
   opacity: 1;
 }
 
@@ -2540,8 +2531,7 @@ a.minor-row:active {
     animation: none;
   }
 
-  .topbar::before,
-  .topbar::after {
+  .topbar::before {
     transition: none;
   }
 
