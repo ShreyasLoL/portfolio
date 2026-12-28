@@ -919,8 +919,8 @@ window.highlightRepo = function highlightRepo(repo) {
     for (var gy = 0; gy < GRID; gy++) {
       var ny = gy / GRID_MAX;
       // Quintic vertical falloff: upper fume veil dissolves cleanly to exact #000000.
-      var upperY = 1 - smoothstep5(0.0, 0.68, ny);
-      var rightY = 1 - smoothstep5(0.04, 0.56, ny);
+      var upperY = 1 - smoothstep5(0.0, 0.72, ny);
+      var rightY = 1 - smoothstep5(0.04, 0.60, ny);
       var rowOff = gy * GRID;
 
       for (var gx = 0; gx < GRID; gx++) {
@@ -949,28 +949,28 @@ window.highlightRepo = function highlightRepo(repo) {
         var leftPocket = pool(ux, uy, 0.08, 0.16, 0.48, 0.56) * upperY;
         var primary = (0.52 * leftSweep + 0.56 * leftPocket) * fumeTex;
 
-        var rightPocket = pool(ux, uy, 0.93, 0.18, 0.42, 0.48) * rightY * fumeTex * 0.58;
+        var rightPocket = pool(ux, uy, 0.93, 0.18, 0.42, 0.48) * rightY * fumeTex * 0.64;
 
         var p = primary > 1 ? 1 : (primary < 0 ? 0 : primary);
         var q = rightPocket > 1 ? 1 : (rightPocket < 0 ? 0 : rightPocket);
         var density = 1 - (1 - p) * (1 - q);
 
         // Independent slow hue-drift field blending 3 analogous dark wine-smoke tones:
-        //   0.0 -> midnight plum-garnet  (15.5, 6.2, 13.5)
-        //   0.5 -> aged claret burgundy  (22.0, 6.4, 10.6)
-        //   1.0 -> smoked oxblood-ember  (19.5, 8.2,  8.6)
+        //   0.0 -> midnight plum-garnet  (21.5,  8.4, 18.5)
+        //   0.5 -> aged claret burgundy  (30.5,  8.8, 14.8)
+        //   1.0 -> smoked oxblood-ember  (27.0, 11.2, 11.8)
         var hMix = fbm2(vx * 1.9 + 9.2, vy * 1.8 + 3.4, 173);
         var rBase, gBase, bBase;
         if (hMix < 0.5) {
           var t0 = hMix * 2;
-          rBase = 15.5 + (22.0 - 15.5) * t0;
-          gBase = 6.2 + (6.4 - 6.2) * t0;
-          bBase = 13.5 + (10.6 - 13.5) * t0;
+          rBase = 21.5 + (30.5 - 21.5) * t0;
+          gBase = 8.4 + (8.8 - 8.4) * t0;
+          bBase = 18.5 + (14.8 - 18.5) * t0;
         } else {
           var t1 = (hMix - 0.5) * 2;
-          rBase = 22.0 + (19.5 - 22.0) * t1;
-          gBase = 6.4 + (8.2 - 6.4) * t1;
-          bBase = 10.6 + (8.6 - 10.6) * t1;
+          rBase = 30.5 + (27.0 - 30.5) * t1;
+          gBase = 8.8 + (11.2 - 8.8) * t1;
+          bBase = 14.8 + (11.8 - 14.8) * t1;
         }
 
         var r = rBase * density;
