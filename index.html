@@ -131,12 +131,40 @@
               <circle cx="4" cy="4" r="2"/>
             </svg>
           </a>
-          <a class="connect-link" href="mailto:your-email@example.com" data-placeholder="email address" aria-label="Email">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect width="20" height="16" x="2" y="4" rx="2"/>
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-            </svg>
-          </a>
+          <div class="email-menu-wrap">
+            <a
+              class="connect-link email-trigger"
+              href="mailto:shreyasisutrave.06@gmail.com"
+              data-email="shreyasisutrave.06@gmail.com"
+              aria-label="Email"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="email-menu"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </a>
+            <div id="email-menu" class="email-menu" role="menu" aria-label="Choose email client" aria-hidden="true" inert>
+              <a class="email-menu-item" role="menuitem" data-email-client="gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=shreyasisutrave.06@gmail.com" target="_blank" rel="noopener noreferrer">
+                <span>Gmail</span>
+                <span class="email-menu-hint" aria-hidden="true">↗</span>
+              </a>
+              <a class="email-menu-item" role="menuitem" data-email-client="outlook" href="https://outlook.live.com/mail/0/deeplink/compose?to=shreyasisutrave.06@gmail.com" target="_blank" rel="noopener noreferrer">
+                <span>Outlook</span>
+                <span class="email-menu-hint" aria-hidden="true">↗</span>
+              </a>
+              <a class="email-menu-item" role="menuitem" data-email-client="mailto" href="mailto:shreyasisutrave.06@gmail.com">
+                <span>Default mail app</span>
+              </a>
+              <span class="email-menu-sep" role="separator"></span>
+              <button class="email-menu-item" type="button" role="menuitem" data-email-copy>
+                <span class="email-copy-label">Copy email</span>
+                <span class="email-menu-hint" aria-hidden="true">copy</span>
+              </button>
+            </div>
+          </div>
           <span class="hero-location" aria-label="Location: Bengaluru">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
