@@ -202,9 +202,9 @@ body {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(52% 48% at 10% 8%, #07040e, transparent 72%),
-    radial-gradient(48% 44% at 90% 14%, #06040c, transparent 70%),
-    linear-gradient(180deg, #050309 0%, #020204 42%, #000000 100%);
+    radial-gradient(54% 52% at 6% 10%, #15080d, transparent 74%),
+    radial-gradient(42% 40% at 94% 12%, #0e060a, transparent 70%),
+    linear-gradient(180deg, #080306 0%, #020102 44%, #000000 100%);
 }
 
 @media (prefers-color-scheme: dark) {
