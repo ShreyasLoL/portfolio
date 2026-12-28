@@ -516,14 +516,14 @@ button,
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .topbar::before {
-    background: rgba(10, 10, 11, 0.88);
+    background: rgba(10, 10, 11, 0.84);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
 }
 
 :root[data-theme="dark"] .topbar::before {
-  background: rgba(10, 10, 11, 0.88);
+  background: rgba(10, 10, 11, 0.84);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -565,44 +565,6 @@ button,
     rgba(255, 255, 255, 0.065) 82%,
     transparent 100%
   );
-}
-
-@media (min-width: 721px) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .topbar::before {
-    left: 50%;
-    right: auto;
-    width: min(100%, calc(var(--width-column) + 64px));
-    transform: translateX(-50%);
-    border-left: 1px solid rgba(220, 208, 208, 0.09);
-    border-right: 1px solid rgba(255, 255, 255, 0.055);
-  }
-
-  :root:not([data-theme="light"]) .topbar::after {
-    left: 50%;
-    right: auto;
-    width: min(100%, calc(var(--width-column) + 64px));
-    transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.065);
-  }
-}
-
-@media (min-width: 721px) {
-  :root[data-theme="dark"] .topbar::before {
-    left: 50%;
-    right: auto;
-    width: min(100%, calc(var(--width-column) + 64px));
-    transform: translateX(-50%);
-    border-left: 1px solid rgba(220, 208, 208, 0.09);
-    border-right: 1px solid rgba(255, 255, 255, 0.055);
-  }
-
-  :root[data-theme="dark"] .topbar::after {
-    left: 50%;
-    right: auto;
-    width: min(100%, calc(var(--width-column) + 64px));
-    transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.065);
-  }
 }
 
 html.is-scrolled .topbar::before,
