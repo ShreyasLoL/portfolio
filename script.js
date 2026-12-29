@@ -1284,3 +1284,90 @@ window.highlightRepo = function highlightRepo(repo) {
     }
   });
 })();
+
+/* ============================================================
+   Local time unit: Bengaluru 12-hour AM/PM IST clock
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var timeEl = document.querySelector('.hero-time');
+  if (!timeEl || !window.Intl || !Intl.DateTimeFormat) return;
+
+  var tz = timeEl.getAttribute('data-tz') || 'Asia/Kolkata';
+  var displayFmt = null;
+  var isoFmt = null;
+  try {
+    displayFmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    });
+    isoFmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: tz,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    });
+  } catch (e) {
+    return;
+  }
+
+  var alignTimer = 0;
+  var tickTimer = 0;
+
+  function render() {
+    var now = new Date();
+    var formatted = displayFmt.format(now).replace(/[\u00a0\u202f]/g, ' ') + ' IST';
+    if (timeEl.textContent !== formatted) {
+      timeEl.textContent = formatted;
+    }
+    var hhmm = isoFmt.format(now);
+    if (timeEl.getAttribute('datetime') !== hhmm) {
+      timeEl.setAttribute('datetime', hhmm);
+    }
+    return now;
+  }
+
+  function stopTimers() {
+    if (alignTimer) {
+      window.clearTimeout(alignTimer);
+      alignTimer = 0;
+    }
+    if (tickTimer) {
+      window.clearInterval(tickTimer);
+      tickTimer = 0;
+    }
+  }
+
+  function startTimers(now) {
+    stopTimers();
+    if (document.hidden) return;
+    var delay = (60 - now.getSeconds()) * 1000 + 250;
+    alignTimer = window.setTimeout(function () {
+      alignTimer = 0;
+      if (document.hidden) return;
+      render();
+      tickTimer = window.setInterval(function () {
+        if (document.hidden) {
+          stopTimers();
+          return;
+        }
+        render();
+      }, 60000);
+    }, delay);
+  }
+
+  var initial = render();
+  startTimers(initial);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      stopTimers();
+    } else {
+      var now = render();
+      startTimers(now);
+    }
+  });
+})();
