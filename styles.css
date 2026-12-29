@@ -2129,22 +2129,22 @@ a.minor-row:active {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .contrib {
-    --cg-l0: #161b22;
-    --cg-l1: #0e4429;
-    --cg-l2: #006d32;
-    --cg-l3: #26a641;
-    --cg-l4: #39d353;
-    --cg-cell-border: rgba(255, 255, 255, 0.05);
+    --cg-l0: #151416;
+    --cg-l1: #123D28;
+    --cg-l2: #17663D;
+    --cg-l3: #259B50;
+    --cg-l4: #38C864;
+    --cg-cell-border: rgba(255, 255, 255, 0.055);
   }
 }
 
 :root[data-theme="dark"] .contrib {
-  --cg-l0: #161b22;
-  --cg-l1: #0e4429;
-  --cg-l2: #006d32;
-  --cg-l3: #26a641;
-  --cg-l4: #39d353;
-  --cg-cell-border: rgba(255, 255, 255, 0.05);
+  --cg-l0: #151416;
+  --cg-l1: #123D28;
+  --cg-l2: #17663D;
+  --cg-l3: #259B50;
+  --cg-l4: #38C864;
+  --cg-cell-border: rgba(255, 255, 255, 0.055);
 }
 
 :root[data-theme="light"] .contrib {
