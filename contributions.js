@@ -27,6 +27,9 @@
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
                 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var TOOLTIP_GAP = 6;
+  var TOOLTIP_OPEN_DELAY_MS = 140;
+  var TOOLTIP_WARM_WINDOW_MS = 400;
+  var ENTER_WAVE_MS = 850;
   var CACHE_KEY = 'gh-contrib-v1';
   var CACHE_TTL = 30 * 60 * 1000;
   var LIVE_TIMEOUT_MS = 3500;
@@ -289,7 +292,30 @@
     }
   }
 
-  /* ---- Tooltip (fade only, no movement) ---- */
+  /* ---- Tooltip (fade + directional nudge, warm skip-delay) ---- */
+
+  var tipOpenTimer = 0;
+  var tipWarmUntil = 0;
+  var enterTimer = 0;
+
+  function clearEntering() {
+    if (enterTimer) {
+      window.clearTimeout(enterTimer);
+      enterTimer = 0;
+    }
+    root.classList.remove('is-entering');
+  }
+
+  function clearTipTimer() {
+    if (tipOpenTimer) {
+      window.clearTimeout(tipOpenTimer);
+      tipOpenTimer = 0;
+    }
+  }
+
+  function isTipWarm() {
+    return tooltip.classList.contains('is-active') || Date.now() < tipWarmUntil;
+  }
 
   function tooltipText(d) {
     var label = d.count === 0 ? 'No contributions' : countLabel(d.count);
@@ -297,9 +323,10 @@
   }
 
   /** Show the tooltip for a day, clamped inside the column. */
-  function showTooltip(i) {
+  function showTooltip(i, instant) {
     var d = days[i];
     if (!d) return;
+    clearTipTimer();
     tooltip.textContent = tooltipText(d);
 
     var wrap = root.getBoundingClientRect();
@@ -313,16 +340,39 @@
     x = Math.floor(Math.max(0, Math.min(x, wrap.width - tw)));
 
     // Above the cell; below it only if the viewport top would cut it off.
-    var y = cell.top - wrap.top - th - TOOLTIP_GAP;
-    if (cell.top - th - TOOLTIP_GAP < 0) {
-      y = cell.bottom - wrap.top + TOOLTIP_GAP;
-    }
+    var isBelow = cell.top - th - TOOLTIP_GAP < 0;
+    var y = isBelow
+      ? cell.bottom - wrap.top + TOOLTIP_GAP
+      : cell.top - wrap.top - th - TOOLTIP_GAP;
 
+    tooltip.classList.toggle('is-below', isBelow);
     tooltip.style.transform = 'translate(' + x + 'px, ' + Math.round(y) + 'px)';
+    if (instant) {
+      tooltip.setAttribute('data-instant', '');
+    } else {
+      tooltip.removeAttribute('data-instant');
+    }
     tooltip.classList.add('is-active');
   }
 
+  function scheduleTooltip(i) {
+    clearTipTimer();
+    if (isTipWarm()) {
+      showTooltip(i, true);
+      return;
+    }
+    tipOpenTimer = window.setTimeout(function () {
+      tipOpenTimer = 0;
+      showTooltip(i, false);
+    }, TOOLTIP_OPEN_DELAY_MS);
+  }
+
   function hideTooltip() {
+    clearTipTimer();
+    if (tooltip.classList.contains('is-active')) {
+      tipWarmUntil = Date.now() + TOOLTIP_WARM_WINDOW_MS;
+    }
+    tooltip.removeAttribute('data-instant');
     tooltip.classList.remove('is-active');
   }
 
@@ -355,7 +405,7 @@
       scroller.scrollLeft += c.right - (s.right - 4);
     }
 
-    showTooltip(i);
+    showTooltip(i, true);
     live.textContent = tooltipText(days[i]);
   }
 
@@ -364,18 +414,27 @@
   }
 
   function bindInteractions() {
+    var pinnedLevel = null;
+
     // Pointer: delegated hover over cells.
     grid.addEventListener('pointerover', function (e) {
       var cell = e.target.closest('.contrib-cell');
-      if (cell && grid.contains(cell)) showTooltip(Number(cell.getAttribute('data-i')));
+      if (!cell || !grid.contains(cell)) return;
+      var idx = Number(cell.getAttribute('data-i'));
+      if (e.pointerType === 'touch') {
+        showTooltip(idx, isTipWarm());
+      } else {
+        scheduleTooltip(idx);
+      }
     });
 
     // Touch fires pointerleave right after the tap; keep the tooltip until
     // the next tap elsewhere. With keyboard focus, fall back to its cell.
     grid.addEventListener('pointerleave', function (e) {
       if (e.pointerType === 'touch') return;
+      clearTipTimer();
       if (document.activeElement === grid && active >= 0 && grid.matches(':focus-visible')) {
-        showTooltip(active);
+        showTooltip(active, true);
       } else {
         hideTooltip();
       }
@@ -383,6 +442,10 @@
 
     document.addEventListener('pointerdown', function (e) {
       if (!grid.contains(e.target)) hideTooltip();
+      if (pinnedLevel !== null && !e.target.closest('.contrib-swatches')) {
+        pinnedLevel = null;
+        root.removeAttribute('data-filter-level');
+      }
     });
 
     // Click: open GitHub overview for days with > 0 contributions
@@ -431,27 +494,54 @@
     swatches.forEach(function (swatch) {
       var lvl = swatch.getAttribute('data-level');
       function startFilter() {
+        clearEntering();
         root.setAttribute('data-filter-level', lvl);
       }
       function stopFilter() {
-        root.removeAttribute('data-filter-level');
+        if (pinnedLevel !== null) {
+          root.setAttribute('data-filter-level', pinnedLevel);
+        } else {
+          root.removeAttribute('data-filter-level');
+        }
       }
-      swatch.addEventListener('pointerenter', startFilter);
-      swatch.addEventListener('pointerleave', stopFilter);
+      function togglePin() {
+        clearEntering();
+        if (pinnedLevel === lvl) {
+          pinnedLevel = null;
+          root.removeAttribute('data-filter-level');
+        } else {
+          pinnedLevel = lvl;
+          root.setAttribute('data-filter-level', lvl);
+        }
+      }
+      swatch.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'touch') return;
+        startFilter();
+      });
+      swatch.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'touch') return;
+        stopFilter();
+      });
+      swatch.addEventListener('click', togglePin);
       swatch.addEventListener('focus', startFilter);
       swatch.addEventListener('blur', stopFilter);
       swatch.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
-          stopFilter();
+          pinnedLevel = null;
+          root.removeAttribute('data-filter-level');
           swatch.blur();
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          togglePin();
         }
       });
     });
 
     // Positions go stale when the grid scrolls or the layout changes.
     scroller.addEventListener('scroll', function () {
+      clearTipTimer();
       if (document.activeElement === grid && active >= 0 && tooltip.classList.contains('is-active')) {
-        showTooltip(active);
+        showTooltip(active, true);
       } else {
         hideTooltip();
       }
@@ -468,6 +558,10 @@
   function bindEntrance() {
     function reveal() {
       root.classList.add('is-visible');
+      if (!prefersReducedMotion.matches) {
+        root.classList.add('is-entering');
+        enterTimer = window.setTimeout(clearEntering, ENTER_WAVE_MS);
+      }
     }
 
     if (prefersReducedMotion.matches || !('IntersectionObserver' in window)) {
