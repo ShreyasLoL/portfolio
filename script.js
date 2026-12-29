@@ -169,6 +169,11 @@
   }
 })();
 
+function getMotionScale() {
+  var s = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-scale'));
+  return (s > 0 && isFinite(s)) ? s : 1;
+}
+
 /* ============================================================
    Theme unit: toggle, persistence, and circular reveal
    ============================================================ */
@@ -434,7 +439,7 @@
         reveal = root.animate(
           { clipPath: toDark ? [fullPage, atButton] : [atButton, fullPage] },
           {
-            duration: 600,
+            duration: Math.round(600 * getMotionScale()),
             easing: ease,
             fill: 'forwards',
             pseudoElement: toDark
@@ -658,7 +663,7 @@
             { opacity: 0.45, transform: 'translate3d(' + shift + 'px, 0, 0)' },
             { opacity: 1, transform: 'translate3d(0, 0, 0)' }
           ],
-          { duration: 160, easing: ease }
+          { duration: Math.round(160 * getMotionScale()), easing: ease }
         );
       }
       var slug = cards[next].getAttribute('data-slug');
@@ -679,22 +684,89 @@
         });
       }
 
-      // Pointer-tracked spotlight sheen on fine pointers (rAF-throttled)
+      // Pointer-tracked spotlight sheen on fine pointers (frame-rate-independent lerp)
       if (media && finePointer.matches && !prefersReducedMotion.matches) {
         var rafId = 0;
-        var lastX = 0;
-        var lastY = 0;
+        var lastTs = 0;
+        var curX = 0;
+        var curY = 0;
+        var targetX = 0;
+        var targetY = 0;
+        var hasPos = false;
+
+        function applySpotlight() {
+          media.style.setProperty('--mx', curX.toFixed(1) + 'px');
+          media.style.setProperty('--my', curY.toFixed(1) + 'px');
+        }
+
+        function stopSpotlight() {
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          lastTs = 0;
+        }
+
+        function tickSpotlight(ts) {
+          rafId = 0;
+          var dtSec = lastTs ? (ts - lastTs) / 1000 : 1 / 60;
+          if (dtSec < 0) dtSec = 0;
+          else if (dtSec > 0.05) dtSec = 0.05;
+          lastTs = ts;
+
+          var dx = targetX - curX;
+          var dy = targetY - curY;
+          if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) {
+            curX = targetX;
+            curY = targetY;
+            applySpotlight();
+            lastTs = 0;
+            return;
+          }
+
+          var alpha = 1 - Math.exp(-18 * dtSec);
+          curX += dx * alpha;
+          curY += dy * alpha;
+          if (Math.abs(targetX - curX) < 0.25 && Math.abs(targetY - curY) < 0.25) {
+            curX = targetX;
+            curY = targetY;
+            applySpotlight();
+            lastTs = 0;
+            return;
+          }
+
+          applySpotlight();
+          rafId = window.requestAnimationFrame(tickSpotlight);
+        }
+
+        card.addEventListener('pointerenter', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          stopSpotlight();
+          var r = media.getBoundingClientRect();
+          targetX = e.clientX - r.left;
+          targetY = e.clientY - r.top;
+          curX = targetX;
+          curY = targetY;
+          hasPos = true;
+          applySpotlight();
+        }, { passive: true });
+
         card.addEventListener('pointermove', function (e) {
           if (e.pointerType !== 'mouse') return;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          if (rafId) return;
-          rafId = window.requestAnimationFrame(function () {
-            rafId = 0;
-            var r = media.getBoundingClientRect();
-            media.style.setProperty('--mx', (lastX - r.left).toFixed(1) + 'px');
-            media.style.setProperty('--my', (lastY - r.top).toFixed(1) + 'px');
-          });
+          var r = media.getBoundingClientRect();
+          targetX = e.clientX - r.left;
+          targetY = e.clientY - r.top;
+          if (!hasPos) {
+            curX = targetX;
+            curY = targetY;
+            hasPos = true;
+            applySpotlight();
+            return;
+          }
+          if (!rafId) {
+            lastTs = 0;
+            rafId = window.requestAnimationFrame(tickSpotlight);
+          }
         }, { passive: true });
       }
     });
