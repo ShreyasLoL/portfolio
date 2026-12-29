@@ -805,6 +805,7 @@ html.is-scrolled .topbar::before {
     color: var(--color-accent);
     border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-divider));
     background-color: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg));
+    transform: none;
   }
 }
 
