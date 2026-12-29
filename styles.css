@@ -852,6 +852,21 @@ html.is-scrolled .topbar::before {
   color: var(--color-secondary);
 }
 
+.hero-time-sep {
+  opacity: 0.5;
+}
+
+.hero-time {
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--color-secondary) 92%, var(--color-bg));
+  white-space: nowrap;
+}
+
+.hero-location:has(.hero-time:empty) .hero-time-sep,
+.hero-time:empty {
+  display: none;
+}
+
 .email-menu-wrap {
   position: relative;
   display: inline-flex;
@@ -2683,6 +2698,20 @@ a.minor-row:active {
 
   .nav-link {
     min-width: 36px;
+  }
+
+  .hero-location {
+    flex-basis: 100%;
+    height: auto;
+    margin-left: 0;
+    margin-top: 2px;
+    padding-left: 0;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .hero-location::before {
+    display: none;
   }
 }
 
