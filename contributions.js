@@ -207,15 +207,6 @@
     setReadout(parts);
   }
 
-  function showDayReadout(d) {
-    if (!d) return;
-    var label = d.count === 0 ? 'No contributions' : countLabel(d.count);
-    setReadout([
-      { strong: true, text: label },
-      { text: ' \u00B7 ' + formatDate(d.date) }
-    ]);
-  }
-
   function showLevelReadout(lvl) {
     var s = levelStats[lvl];
     if (!s) {
@@ -448,7 +439,12 @@
     var d = days[i];
     if (!d) return;
     clearTipTimer();
-    tooltip.textContent = tooltipText(d);
+    while (tooltip.firstChild) tooltip.removeChild(tooltip.firstChild);
+    var valSpan = document.createElement('span');
+    valSpan.className = 'contrib-tooltip-val';
+    valSpan.textContent = d.count === 0 ? 'No contributions' : countLabel(d.count);
+    tooltip.appendChild(valSpan);
+    tooltip.appendChild(document.createTextNode(' \u00B7 ' + formatDate(d.date)));
 
     var wrap = root.getBoundingClientRect();
     var cell = d.el.getBoundingClientRect();
@@ -526,7 +522,7 @@
       scroller.scrollLeft += c.right - (s.right - 4);
     }
 
-    showDayReadout(days[i]);
+    showTooltip(i, true);
     setCrosshair(days[i]);
     live.textContent = tooltipText(days[i]);
   }
@@ -538,44 +534,42 @@
   function bindInteractions() {
     var pinnedLevel = null;
 
-    function restoreRestingReadout() {
-      clearCrosshair();
-      if (pinnedLevel !== null) {
-        showLevelReadout(Number(pinnedLevel));
-      } else {
-        showDefaultReadout();
-      }
-    }
-
-    // Pointer: delegated hover over cells (instant inline header readout + axis crosshair).
+    // Pointer: delegated hover over cells (floating tooltip + axis crosshair).
     grid.addEventListener('pointerover', function (e) {
       var cell = e.target.closest('.contrib-cell');
       if (!cell || !grid.contains(cell)) return;
       var idx = Number(cell.getAttribute('data-i'));
-      showDayReadout(days[idx]);
       setCrosshair(days[idx]);
+      if (e.pointerType === 'touch') {
+        showTooltip(idx, isTipWarm());
+      } else {
+        scheduleTooltip(idx);
+      }
     });
 
-    // Touch fires pointerleave right after the tap; keep the readout until
+    // Touch fires pointerleave right after the tap; keep the tooltip until
     // the next tap elsewhere. With keyboard focus, fall back to its cell.
     grid.addEventListener('pointerleave', function (e) {
       if (e.pointerType === 'touch') return;
       clearTipTimer();
       if (document.activeElement === grid && active >= 0 && grid.matches(':focus-visible')) {
-        showDayReadout(days[active]);
+        showTooltip(active, true);
         setCrosshair(days[active]);
       } else {
-        restoreRestingReadout();
+        hideTooltip();
+        clearCrosshair();
       }
     });
 
     document.addEventListener('pointerdown', function (e) {
-      if (!grid.contains(e.target) && !e.target.closest('.contrib-swatches')) {
-        if (pinnedLevel !== null) {
-          pinnedLevel = null;
-          root.removeAttribute('data-filter-level');
-        }
-        restoreRestingReadout();
+      if (!grid.contains(e.target)) {
+        hideTooltip();
+        clearCrosshair();
+      }
+      if (pinnedLevel !== null && !e.target.closest('.contrib-swatches')) {
+        pinnedLevel = null;
+        root.removeAttribute('data-filter-level');
+        showDefaultReadout();
       }
     });
 
@@ -597,7 +591,7 @@
     grid.addEventListener('blur', function () {
       clearActive();
       hideTooltip();
-      restoreRestingReadout();
+      clearCrosshair();
     });
 
     grid.addEventListener('keydown', function (e) {
@@ -613,7 +607,7 @@
         case 'Home':       next = 0; break;
         case 'End':        next = days.length - 1; break;
         case 'Enter':      openDay(d); return;
-        case 'Escape':     hideTooltip(); restoreRestingReadout(); return;
+        case 'Escape':     hideTooltip(); clearCrosshair(); return;
         default: return;
       }
 
