@@ -2545,7 +2545,7 @@ a.minor-row:active {
 }
 
 .contrib-cell.is-today {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 68%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 52%, transparent);
 }
 
 .contrib-cell.is-clickable { cursor: pointer; }
@@ -2553,7 +2553,7 @@ a.minor-row:active {
 .contrib-grid:focus-visible { outline: none; }
 
 .contrib-grid:focus-visible .contrib-cell.is-active {
-  outline: 2px solid var(--color-text);
+  outline: 1.5px solid var(--color-text);
   outline-offset: 1px;
 }
 
@@ -2582,8 +2582,14 @@ a.minor-row:active {
 
 @media (hover: hover) and (pointer: fine) {
   .contrib.is-visible:not([data-filter-level]) .contrib-grid .contrib-cell:hover {
-    outline: 1.5px solid var(--color-text);
+    outline: 1px solid color-mix(in srgb, var(--color-text) 46%, transparent);
     outline-offset: 1px;
+  }
+
+  .contrib.is-visible:not([data-filter-level]) .contrib-grid .contrib-cell[data-level="3"]:hover,
+  .contrib.is-visible:not([data-filter-level]) .contrib-grid .contrib-cell[data-level="4"]:hover {
+    box-shadow: inset 0 0 0 1px var(--cg-active-rim),
+                0 0 10px color-mix(in srgb, var(--cg-l4) 24%, transparent);
   }
 }
 
@@ -2666,6 +2672,19 @@ a.minor-row:active {
   height: 11px;
   border-radius: 3px;
   cursor: pointer;
+  transition: opacity var(--dur-hover) var(--ease),
+              transform var(--dur-press) var(--ease);
+}
+
+.contrib-swatches .contrib-cell:active {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contrib-swatches .contrib-cell:hover {
+    outline: 1px solid color-mix(in srgb, var(--color-text) 42%, transparent);
+    outline-offset: 1px;
+  }
 }
 
 .contrib-swatches .contrib-cell:focus-visible {
