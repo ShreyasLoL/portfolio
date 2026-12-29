@@ -321,14 +321,11 @@
       el.style.gridRow = d.weekday + 1;
       el.style.setProperty('--col', d.col);
       el.style.setProperty('--row', d.weekday);
-      if (d.count > 0) {
-        el.classList.add('is-clickable');
-      }
       d.el = el;
       frag.appendChild(el);
     });
 
-    // Today marker: most recent cell gets a 1px outline
+    // Today marker: most recent cell gets a quiet accent inset ring
     days[days.length - 1].el.classList.add('is-today');
 
     grid.appendChild(frag);
@@ -493,15 +490,6 @@
     tooltip.classList.remove('is-active');
   }
 
-  /* ---- External link navigation ---- */
-
-  function openDay(d) {
-    if (d && d.count > 0) {
-      var url = 'https://github.com/ShreyasLoL?tab=overview&from=' + d.date + '&to=' + d.date;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-  }
-
   /* ---- Interaction ---- */
 
   var active = -1; // keyboard position
@@ -573,15 +561,6 @@
       }
     });
 
-    // Click: open GitHub overview for days with > 0 contributions
-    grid.addEventListener('click', function (e) {
-      var cell = e.target.closest('.contrib-cell');
-      if (cell && grid.contains(cell)) {
-        var idx = Number(cell.getAttribute('data-i'));
-        openDay(days[idx]);
-      }
-    });
-
     // Keyboard: one tab stop, arrows move between days.
     grid.addEventListener('focus', function () {
       if (!grid.matches(':focus-visible')) return;
@@ -606,7 +585,6 @@
         case 'ArrowUp':    next = byPos[d.col + ':' + (d.weekday - 1)]; break;
         case 'Home':       next = 0; break;
         case 'End':        next = days.length - 1; break;
-        case 'Enter':      openDay(d); return;
         case 'Escape':     hideTooltip(); clearCrosshair(); return;
         default: return;
       }
