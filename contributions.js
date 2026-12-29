@@ -212,7 +212,7 @@
       var el = document.createElement('span');
       el.className = 'contrib-cell';
       el.setAttribute('aria-hidden', 'true');
-      el.setAttribute('data-level', d.level !== null ? d.level : levelFor(d.count, t));
+      el.setAttribute('data-level', levelFor(d.count, t));
       el.setAttribute('data-i', i);
       el.style.gridColumn = d.col + 1;
       el.style.gridRow = d.weekday + 1;
