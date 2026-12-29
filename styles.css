@@ -2280,14 +2280,31 @@ a.minor-row:active {
 }
 
 .contrib-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  row-gap: 4px;
   margin-bottom: 14px;
   font-family: var(--font-mono);
   font-size: var(--size-meta);
   color: var(--color-secondary);
 }
 
-.contrib-total {
+.contrib-total,
+.contrib-readout {
   font-variant-numeric: tabular-nums;
+}
+
+.contrib-total-num,
+.contrib-readout-val {
+  color: color-mix(in srgb, var(--color-text) 90%, var(--color-bg));
+}
+
+.contrib-readout {
+  color: var(--color-secondary);
+  white-space: nowrap;
 }
 
 .contrib-frame {

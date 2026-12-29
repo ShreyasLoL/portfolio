@@ -21,6 +21,7 @@
   var monthsContainer = root.querySelector('.contrib-months');
   var tooltip = root.querySelector('.contrib-tooltip');
   var totalEl = root.querySelector('.contrib-total');
+  var readoutEl = root.querySelector('.contrib-readout');
   var live = root.querySelector('.contrib-live');
   var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -170,6 +171,57 @@
   var days = [];     // flat list in date order
   var byPos = {};    // "col:weekday" -> index into days
   var numWeeks = 53;
+  var activeDaysCount = 0;
+  var bestStreakCount = 0;
+  var levelStats = [];
+
+  function setReadout(parts) {
+    if (!readoutEl) return;
+    while (readoutEl.firstChild) readoutEl.removeChild(readoutEl.firstChild);
+    parts.forEach(function (part) {
+      if (part.strong) {
+        var span = document.createElement('span');
+        span.className = 'contrib-readout-val';
+        span.textContent = part.text;
+        readoutEl.appendChild(span);
+      } else {
+        readoutEl.appendChild(document.createTextNode(part.text));
+      }
+    });
+  }
+
+  function showDefaultReadout() {
+    var parts = [
+      { strong: true, text: activeDaysCount.toLocaleString('en-US') },
+      { text: activeDaysCount === 1 ? ' active day' : ' active days' }
+    ];
+    if (bestStreakCount > 0) {
+      parts.push({ text: ' \u00B7 ' });
+      parts.push({ strong: true, text: bestStreakCount.toLocaleString('en-US') + 'd' });
+      parts.push({ text: ' best streak' });
+    }
+    setReadout(parts);
+  }
+
+  function showLevelReadout(lvl) {
+    var s = levelStats[lvl];
+    if (!s) {
+      showDefaultReadout();
+      return;
+    }
+    if (lvl === 0) {
+      setReadout([
+        { strong: true, text: s.count.toLocaleString('en-US') },
+        { text: s.count === 1 ? ' quiet day \u00B7 0 / day' : ' quiet days \u00B7 0 / day' }
+      ]);
+      return;
+    }
+    var range = s.min === s.max ? String(s.min) : s.min + '\u2013' + s.max;
+    setReadout([
+      { strong: true, text: s.count.toLocaleString('en-US') },
+      { text: (s.count === 1 ? ' day \u00B7 ' : ' days \u00B7 ') + range + ' / day' }
+    ]);
+  }
 
   function render(cal) {
     if (!cal || !Array.isArray(cal.weeks) || !cal.weeks.length) {
@@ -197,6 +249,7 @@
           count: Number(day.contributionCount) || 0,
           weekday: weekday,
           level: lvl,
+          computedLevel: 0,
           col: col,
           el: null
         });
@@ -207,12 +260,32 @@
 
     var t = thresholds(days);
     var frag = document.createDocumentFragment();
+    levelStats = [0, 1, 2, 3, 4].map(function () {
+      return { count: 0, min: Infinity, max: 0 };
+    });
+    var run = 0;
+    activeDaysCount = 0;
+    bestStreakCount = 0;
 
     days.forEach(function (d, i) {
+      var lvl = levelFor(d.count, t);
+      d.computedLevel = lvl;
+      var st = levelStats[lvl];
+      st.count += 1;
+      if (d.count < st.min) st.min = d.count;
+      if (d.count > st.max) st.max = d.count;
+      if (d.count > 0) {
+        activeDaysCount += 1;
+        run += 1;
+        if (run > bestStreakCount) bestStreakCount = run;
+      } else {
+        run = 0;
+      }
+
       var el = document.createElement('span');
       el.className = 'contrib-cell';
       el.setAttribute('aria-hidden', 'true');
-      el.setAttribute('data-level', levelFor(d.count, t));
+      el.setAttribute('data-level', lvl);
       el.setAttribute('data-i', i);
       el.style.gridColumn = d.col + 1;
       el.style.gridRow = d.weekday + 1;
@@ -265,7 +338,14 @@
       ? cal.totalContributions
       : days.reduce(function (s, d) { return s + d.count; }, 0);
 
-    totalEl.textContent = countLabel(total) + ' in the last year';
+    while (totalEl.firstChild) totalEl.removeChild(totalEl.firstChild);
+    var numSpan = document.createElement('span');
+    numSpan.className = 'contrib-total-num';
+    numSpan.textContent = total.toLocaleString('en-US');
+    totalEl.appendChild(numSpan);
+    totalEl.appendChild(document.createTextNode((total === 1 ? ' contribution' : ' contributions') + ' in the last year'));
+
+    showDefaultReadout();
     grid.setAttribute('role', 'img');
     grid.setAttribute('aria-label', countLabel(total) + ' in the last year');
     grid.tabIndex = 0;
@@ -445,6 +525,7 @@
       if (pinnedLevel !== null && !e.target.closest('.contrib-swatches')) {
         pinnedLevel = null;
         root.removeAttribute('data-filter-level');
+        showDefaultReadout();
       }
     });
 
@@ -496,12 +577,15 @@
       function startFilter() {
         clearEntering();
         root.setAttribute('data-filter-level', lvl);
+        showLevelReadout(Number(lvl));
       }
       function stopFilter() {
         if (pinnedLevel !== null) {
           root.setAttribute('data-filter-level', pinnedLevel);
+          showLevelReadout(Number(pinnedLevel));
         } else {
           root.removeAttribute('data-filter-level');
+          showDefaultReadout();
         }
       }
       function togglePin() {
@@ -509,9 +593,11 @@
         if (pinnedLevel === lvl) {
           pinnedLevel = null;
           root.removeAttribute('data-filter-level');
+          showDefaultReadout();
         } else {
           pinnedLevel = lvl;
           root.setAttribute('data-filter-level', lvl);
+          showLevelReadout(Number(lvl));
         }
       }
       swatch.addEventListener('pointerenter', function (e) {
@@ -529,6 +615,7 @@
         if (e.key === 'Escape') {
           pinnedLevel = null;
           root.removeAttribute('data-filter-level');
+          showDefaultReadout();
           swatch.blur();
         } else if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
