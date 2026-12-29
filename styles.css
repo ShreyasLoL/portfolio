@@ -468,7 +468,7 @@ button,
 
 @media (hover: hover) and (pointer: fine) {
   .theme-toggle:hover svg {
-    scale: 1.08;
+    scale: 1.04;
   }
 }
 
@@ -788,7 +788,6 @@ html.is-scrolled .topbar::before {
   transition: color var(--dur-hover) var(--ease),
               border-color var(--dur-hover) var(--ease),
               background-color var(--dur-hover) var(--ease),
-              transform var(--dur-hover) var(--ease),
               scale var(--dur-press) var(--ease);
 }
 
@@ -806,7 +805,6 @@ html.is-scrolled .topbar::before {
     color: var(--color-accent);
     border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-divider));
     background-color: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg));
-    transform: translateY(-1px);
   }
 }
 
@@ -1180,8 +1178,8 @@ html.is-sheet-open body {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--color-accent) 11%, transparent),
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--color-accent) 9%, transparent),
     transparent 70%
   );
   transition: opacity var(--dur-reveal) var(--ease);
@@ -1190,8 +1188,8 @@ html.is-sheet-open body {
 @media (hover: hover) and (pointer: fine) {
   .bento-card[data-slug]:hover .bento-media {
     border-color: color-mix(in srgb, var(--color-accent) 48%, var(--color-divider));
-    transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 8px 20px -12px rgba(0, 0, 0, 0.45);
   }
 
   .bento-card[data-slug]:hover .bento-media::before {
@@ -1199,7 +1197,7 @@ html.is-sheet-open body {
   }
 
   .bento-card[data-slug]:hover .bento-media img {
-    transform: scale(1.025);
+    transform: scale(1.008);
   }
 }
 
@@ -1591,7 +1589,7 @@ html.is-sheet-open body {
 
   .bento-open:hover .bento-open-arrow,
   .bento-card[data-slug]:hover .bento-open-arrow {
-    transform: translateX(2px);
+    transform: translateX(1.5px);
   }
 }
 
@@ -1969,9 +1967,9 @@ html.is-sheet-open body {
 
 .minor-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 16px;
   padding-block: var(--space-2);
   color: var(--color-text);
   transition: transform var(--dur-hover) var(--ease),
@@ -1984,7 +1982,7 @@ html.is-sheet-open body {
   }
 
   .minor-row:hover {
-    transform: translateX(3px);
+    transform: translateX(1.5px);
     color: var(--color-text);
   }
 
@@ -2001,6 +1999,13 @@ a.minor-row:active {
   color: var(--color-accent);
 }
 
+.minor-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .minor-title {
   font-size: var(--size-body);
   font-weight: var(--weight-normal);
@@ -2008,8 +2013,17 @@ a.minor-row:active {
   transition: color var(--dur-hover) var(--ease);
 }
 
+.minor-desc {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-secondary);
+  text-wrap: pretty;
+}
+
 .minor-meta {
   flex-shrink: 0;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: var(--size-meta);
   font-variant-numeric: tabular-nums;
@@ -2059,7 +2073,7 @@ a.minor-row:active {
 
 @media (hover: hover) and (pointer: fine) {
   .proof-row:hover {
-    transform: translateX(3px);
+    transform: translateX(1.5px);
     border-bottom-color: color-mix(in srgb, var(--color-text) 14%, var(--color-bg));
   }
 }
@@ -2094,6 +2108,10 @@ a.minor-row:active {
   align-items: baseline;
   gap: 6px;
   white-space: nowrap;
+}
+
+.proof-prs-label {
+  color: color-mix(in srgb, var(--color-secondary) 85%, var(--color-bg));
 }
 
 .proof-prs > .proof-pr-sep {
@@ -2204,7 +2222,7 @@ a.minor-row:active {
   }
 
   .back-to-top:hover .back-to-top-arrow {
-    transform: translateY(-2px);
+    transform: translateY(-1.5px);
   }
 }
 
@@ -2757,7 +2775,7 @@ a.minor-row:active {
   .minor-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0;
+    gap: 4px;
   }
 
   .contrib {
