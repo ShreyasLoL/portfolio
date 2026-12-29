@@ -112,6 +112,12 @@
   --ease-theme: cubic-bezier(0.37, 0, 0.63, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-press: 120ms;
+  --dur-sheet-open: 320ms;
+  --dur-sheet-close: 180ms;
+  --dur-menu-open: 160ms;
+  --dur-menu-close: 120ms;
+  --dur-tooltip-open: 125ms;
+  --dur-tooltip-close: 100ms;
   --dur-hover: 200ms;
   --dur-reveal: 300ms;
   --dur-theme: 600ms;
@@ -472,45 +478,33 @@ button,
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-toggle svg {
-    rotate: 40deg;
-  }
-
-  :root:not([data-theme="light"]) .theme-toggle .sun-core {
-    transform: scale(1.35);
-  }
-
-  :root:not([data-theme="light"]) .theme-toggle .sun-rays {
-    transform: scale(0.6) rotate(-45deg);
-    opacity: 0;
-    transition: transform 280ms var(--ease-theme) 0ms,
-                opacity 200ms var(--ease-theme) 0ms;
-  }
-
-  :root:not([data-theme="light"]) .theme-toggle .moon-mask {
-    transform: translate(0, 0);
-    transition: transform 500ms var(--ease-theme) 40ms;
+  :root:not([data-theme="light"]) .theme-toggle {
+    --toggle-rot: 40deg;
+    --toggle-core-scale: 1.35;
+    --toggle-rays-transform: scale(0.6) rotate(-45deg);
+    --toggle-rays-opacity: 0;
+    --toggle-rays-dur: calc(var(--dur-theme) * 0.47);
+    --toggle-rays-fade-dur: var(--dur-hover);
+    --toggle-rays-delay: 0ms;
+    --toggle-rays-fade-delay: 0ms;
+    --toggle-mask-pos: translate(0, 0);
+    --toggle-mask-dur: calc(var(--dur-theme) * 0.83);
+    --toggle-mask-delay: calc(var(--dur-theme) * 0.067);
   }
 }
 
-:root[data-theme="dark"] .theme-toggle svg {
-  rotate: 40deg;
-}
-
-:root[data-theme="dark"] .theme-toggle .sun-core {
-  transform: scale(1.35);
-}
-
-:root[data-theme="dark"] .theme-toggle .sun-rays {
-  transform: scale(0.6) rotate(-45deg);
-  opacity: 0;
-  transition: transform 280ms var(--ease-theme) 0ms,
-              opacity 200ms var(--ease-theme) 0ms;
-}
-
-:root[data-theme="dark"] .theme-toggle .moon-mask {
-  transform: translate(0, 0);
-  transition: transform 500ms var(--ease-theme) 40ms;
+:root[data-theme="dark"] .theme-toggle {
+  --toggle-rot: 40deg;
+  --toggle-core-scale: 1.35;
+  --toggle-rays-transform: scale(0.6) rotate(-45deg);
+  --toggle-rays-opacity: 0;
+  --toggle-rays-dur: calc(var(--dur-theme) * 0.47);
+  --toggle-rays-fade-dur: var(--dur-hover);
+  --toggle-rays-delay: 0ms;
+  --toggle-rays-fade-delay: 0ms;
+  --toggle-mask-pos: translate(0, 0);
+  --toggle-mask-dur: calc(var(--dur-theme) * 0.83);
+  --toggle-mask-delay: calc(var(--dur-theme) * 0.067);
 }
 
 /* ============================================================
@@ -636,7 +630,7 @@ html.is-scrolled .topbar::before {
 }
 
 .topbar-name:active {
-  transform: translateY(1px);
+  transform: scale(0.98);
 }
 
 .nav-list {
@@ -700,17 +694,7 @@ html.is-scrolled .topbar::before {
 }
 
 .js .topbar nav.is-ready .nav-dot {
-  transition: transform var(--dur-reveal) var(--ease);
-}
-
-.nav-copy {
-  position: static;
-  width: auto;
-  height: auto;
-  margin: 0;
-  overflow: visible;
-  clip-path: none;
-  white-space: nowrap;
+  transition: transform var(--dur-hover) cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -913,8 +897,8 @@ html.is-scrolled .topbar::before {
   visibility: visible;
   pointer-events: auto;
   transform: translateY(0) scale(1);
-  transition: opacity var(--dur-hover) var(--ease),
-              transform var(--dur-hover) var(--ease),
+  transition: opacity var(--dur-menu-open) var(--ease),
+              transform var(--dur-menu-open) var(--ease),
               visibility 0s linear 0s;
 }
 
@@ -928,6 +912,10 @@ html.is-scrolled .topbar::before {
   :root:not([data-theme="light"]) .email-menu-sep {
     background-color: rgba(255, 255, 255, 0.07);
   }
+.email-menu.is-instant {
+  transition: none !important;
+}
+
 }
 
 :root[data-theme="dark"] .email-menu {
@@ -1321,8 +1309,7 @@ html.is-sheet-open body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .bento-card:hover .lob-bar,
-  .project-sheet.is-open .lob-bar {
+  .bento-card:hover .lob-bar {
     transform: scaleX(var(--dh, 0.7));
   }
 }
@@ -1341,6 +1328,10 @@ html.is-sheet-open body {
 }
 
 /* ---- This site live specimen ---- */
+.project-sheet.is-open .lob-bar {
+  transform: scaleX(var(--dh, 0.7));
+}
+
 
 .bento-media--site {
   background-color: color-mix(in srgb, var(--color-text) 2.5%, var(--color-bg));
@@ -1637,7 +1628,7 @@ html.is-sheet-open body {
 
 .project-sheet.is-open .project-sheet-panel {
   transform: translate3d(0, 0, 0) scale(1);
-  transition: transform 320ms var(--ease-sheet);
+  transition: transform var(--dur-sheet-open) var(--ease-sheet);
 }
 
 .project-sheet-panel:focus-visible {
@@ -1933,10 +1924,6 @@ a.minor-row:active {
   translate: 0 1px;
 }
 
-.minor-row:focus-visible {
-  transform: translateX(3px);
-}
-
 .minor-row:focus-visible .minor-title {
   color: var(--color-accent);
 }
@@ -2001,10 +1988,6 @@ a.minor-row:active {
     transform: translateX(3px);
     border-bottom-color: color-mix(in srgb, var(--color-text) 14%, var(--color-bg));
   }
-}
-
-.proof-row:has(:focus-visible) {
-  transform: translateX(3px);
 }
 
 .proof-title {
@@ -2081,7 +2064,7 @@ a.minor-row:active {
 }
 
 .connect-link:active {
-  scale: 0.94;
+  scale: 0.95;
 }
 
 /* ============================================================
@@ -2493,6 +2476,11 @@ a.minor-row:active {
   row-gap: var(--space-1);
   margin-top: 12px;
   padding-left: var(--cg-label-w);
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.contrib.is-entering .contrib-grid .contrib-cell {
   min-height: 1.6em;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -2561,6 +2549,10 @@ a.minor-row:active {
   border-bottom: none;
   padding-top: var(--space-2);
 }
+.contrib-tooltip.is-below {
+  translate: 0 -3px;
+}
+
 
 .identity-statement {
   font-size: var(--size-statement);
@@ -2570,6 +2562,11 @@ a.minor-row:active {
 }
 
 .return-link {
+.contrib-tooltip[data-instant] {
+  transition-duration: 0ms !important;
+  transition-delay: 0ms !important;
+}
+
   display: inline-block;
   font-family: var(--font-mono);
   font-size: var(--size-meta);
