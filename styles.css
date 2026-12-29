@@ -2007,6 +2007,28 @@ a.minor-row:active {
   margin-top: var(--space-1);
 }
 
+.proof-prs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--size-meta);
+  color: color-mix(in srgb, var(--color-secondary) 82%, var(--color-bg));
+}
+
+.proof-pr-link {
+  color: var(--color-secondary);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .proof-pr-link:hover {
+    color: var(--color-accent);
+  }
+}
+
 .connect-links {
   display: flex;
   align-items: center;
@@ -2721,6 +2743,7 @@ a.minor-row:active {
   .minor-row,
   .minor-title,
   .proof-row,
+  .proof-pr-link,
   .contrib-grid .contrib-cell,
   .contrib-tooltip,
   .connect-link,
