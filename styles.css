@@ -122,7 +122,7 @@
   --color-divider: #E0DFDA;
   --color-secondary: #605C59;
   --color-text: #111110;
-  --color-accent: #7A1E2E;
+  --color-accent: #8C154B;
 
   /* Native UI (scrollbars, form controls, overscroll) follows the theme. */
   color-scheme: light;
@@ -154,7 +154,7 @@
   --color-divider: #E0DFDA;
   --color-secondary: #605C59;
   --color-text: #111110;
-  --color-accent: #7A1E2E;
+  --color-accent: #8C154B;
   color-scheme: light;
 }
 
