@@ -22,39 +22,7 @@ Card 04 (Redacted):
 
 - No placeholder copy. Its accessible label and `in progress` reveal are intentional.
 
-## Minor
-
-Placeholder row 01:
-
-- Title: `Project name`
-- Metadata: `stack · year`
-- Optional URL: empty `data-url` field
-
-Placeholder row 02:
-
-- Title: `Project name`
-- Metadata: `stack · year`
-- Optional URL: empty `data-url` field
-
-Placeholder row 03:
-
-- Title: `Project name`
-- Metadata: `stack · year`
-- Optional URL: empty `data-url` field
-
 ## Proof
-
-Placeholder row 01:
-
-- Title: `Proof title`
-- Metadata: `type · year · context`
-- Result: `One-line result.`
-
-Placeholder row 02:
-
-- Title: `Proof title`
-- Metadata: `type · year · context`
-- Result: `One-line result.`
 
 CyberX:
 
