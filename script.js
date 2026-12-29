@@ -1,4 +1,175 @@
 /* ============================================================
+   Display cadence unit: passive Hz detector & adaptive motion scale
+   ============================================================ */
+(function () {
+  'use strict';
+
+  if (!window.requestAnimationFrame || !window.matchMedia) return;
+
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (prefersReducedMotion.matches) return;
+
+  var root = document.documentElement;
+  var TARGET_SAMPLES = 22;
+  var MAX_FRAMES = TARGET_SAMPLES * 3;
+  var MIN_DT = 2;
+  var MAX_DT = 50;
+
+  var rafId = 0;
+  var resizeTimer = 0;
+  var incomplete = false;
+  var dppxQuery = null;
+
+  function classifyHz(measured) {
+    if (measured <= 48) return { hz: 30, tier: 'low', scale: 0.80 };
+    if (measured <= 70) return { hz: 60, tier: '60', scale: 0.94 };
+    if (measured <= 105) return { hz: 90, tier: '90', scale: 1.00 };
+    if (measured <= 134) return { hz: 120, tier: '120', scale: 1.06 };
+    if (measured <= 190) return { hz: 144, tier: '144', scale: 1.10 };
+    return { hz: 240, tier: '240', scale: 1.14 };
+  }
+
+  function applyMeasurement(deltas) {
+    var sorted = deltas.slice().sort(function (a, b) { return a - b; });
+    var trim = Math.floor(sorted.length * 0.2);
+    var core = sorted.length > trim * 2 + 1
+      ? sorted.slice(trim, sorted.length - trim)
+      : sorted;
+    var mid = core.length >> 1;
+    var medianDt = (core.length % 2 === 1)
+      ? core[mid]
+      : (core[mid - 1] + core[mid]) * 0.5;
+    if (!(medianDt > 0) || !isFinite(medianDt)) return false;
+
+    var measured = Math.round(1000 / medianDt);
+    var info = classifyHz(measured);
+    root.dataset.hz = String(info.hz);
+    root.dataset.hzTier = info.tier;
+    root.style.setProperty('--motion-scale', String(info.scale));
+    window.__displayHz = {
+      hz: info.hz,
+      tier: info.tier,
+      scale: info.scale,
+      measured: measured
+    };
+    return true;
+  }
+
+  function cancelSample() {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function sampleDisplayHz() {
+    cancelSample();
+    if (prefersReducedMotion.matches) {
+      incomplete = false;
+      return;
+    }
+    if (document.hidden) {
+      incomplete = true;
+      return;
+    }
+
+    incomplete = false;
+    var deltas = [];
+    var lastTs = 0;
+    var frames = 0;
+
+    function step(ts) {
+      rafId = 0;
+      if (prefersReducedMotion.matches) {
+        incomplete = false;
+        return;
+      }
+      if (document.hidden) {
+        incomplete = true;
+        return;
+      }
+
+      if (lastTs) {
+        frames += 1;
+        var dt = ts - lastTs;
+        if (dt >= MIN_DT && dt <= MAX_DT) {
+          deltas.push(dt);
+        }
+      }
+      lastTs = ts;
+
+      if (deltas.length >= TARGET_SAMPLES) {
+        applyMeasurement(deltas);
+        return;
+      }
+      if (frames >= MAX_FRAMES) {
+        if (deltas.length >= 5) {
+          applyMeasurement(deltas);
+        } else {
+          incomplete = true;
+        }
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    rafId = window.requestAnimationFrame(step);
+  }
+
+  function onDppxChange() {
+    watchDppx();
+    sampleDisplayHz();
+  }
+
+  function watchDppx() {
+    if (dppxQuery) {
+      if (dppxQuery.removeEventListener) {
+        dppxQuery.removeEventListener('change', onDppxChange);
+      } else if (dppxQuery.removeListener) {
+        dppxQuery.removeListener(onDppxChange);
+      }
+      dppxQuery = null;
+    }
+    var dpr = window.devicePixelRatio || 1;
+    dppxQuery = window.matchMedia('(resolution: ' + dpr + 'dppx)');
+    if (dppxQuery.addEventListener) {
+      dppxQuery.addEventListener('change', onDppxChange);
+    } else if (dppxQuery.addListener) {
+      dppxQuery.addListener(onDppxChange);
+    }
+  }
+
+  watchDppx();
+
+  window.addEventListener('resize', function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(sampleDisplayHz, 500);
+  }, { passive: true });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (rafId) {
+        cancelSample();
+        incomplete = true;
+      }
+    } else if (incomplete) {
+      sampleDisplayHz();
+    }
+  });
+
+  if (document.hidden) {
+    incomplete = true;
+  } else {
+    // Wait for first paint before measuring frame cadence.
+    rafId = window.requestAnimationFrame(function () {
+      rafId = 0;
+      sampleDisplayHz();
+    });
+  }
+})();
+
+/* ============================================================
    Theme unit: toggle, persistence, and circular reveal
    ============================================================ */
 (function () {
