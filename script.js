@@ -247,17 +247,13 @@
     var atButton = 'circle(0px at ' + x + 'px ' + y + 'px)';
     var fullPage = 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)';
 
-    // Both classes must be on <html> before the snapshot is taken so the
-    // z-index order is correct from the first frame.
-    root.classList.add('theme-switching');
-    root.classList.toggle('theme-transition-dark', toDark);
-
     var transition = document.startViewTransition(function () {
       applyTheme(next);
       saveTheme(next);
     });
 
     var reveal = null;
+    var ease = getComputedStyle(root).getPropertyValue('--ease').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
 
     transition.ready
       .then(function () {
@@ -268,7 +264,7 @@
           { clipPath: toDark ? [fullPage, atButton] : [atButton, fullPage] },
           {
             duration: 600,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            easing: ease,
             fill: 'forwards',
             pseudoElement: toDark
               ? '::view-transition-old(root)'
@@ -284,7 +280,6 @@
       if (reveal) {
         reveal.cancel();
       }
-      root.classList.remove('theme-switching', 'theme-transition-dark');
       isSwitching = false;
     }
 
