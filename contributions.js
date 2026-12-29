@@ -22,6 +22,7 @@
   var tooltip = root.querySelector('.contrib-tooltip');
   var totalEl = root.querySelector('.contrib-total');
   var readoutEl = root.querySelector('.contrib-readout');
+  var weekdayEls = root.querySelectorAll('.contrib-weekday');
   var live = root.querySelector('.contrib-live');
   var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -171,6 +172,9 @@
   var days = [];     // flat list in date order
   var byPos = {};    // "col:weekday" -> index into days
   var numWeeks = 53;
+  var monthByKey = {};
+  var activeMonthEl = null;
+  var activeWeekdayEl = null;
   var activeDaysCount = 0;
   var bestStreakCount = 0;
   var levelStats = [];
@@ -221,6 +225,32 @@
       { strong: true, text: s.count.toLocaleString('en-US') },
       { text: (s.count === 1 ? ' day \u00B7 ' : ' days \u00B7 ') + range + ' / day' }
     ]);
+  }
+
+  function clearCrosshair() {
+    if (activeMonthEl) {
+      activeMonthEl.classList.remove('is-axis-active');
+      activeMonthEl = null;
+    }
+    if (activeWeekdayEl) {
+      activeWeekdayEl.classList.remove('is-axis-active');
+      activeWeekdayEl = null;
+    }
+  }
+
+  function setCrosshair(d) {
+    clearCrosshair();
+    if (!d) return;
+    var mEl = monthByKey[d.date.slice(0, 7)] || null;
+    var wEl = weekdayEls[d.weekday] || null;
+    if (mEl) {
+      mEl.classList.add('is-axis-active');
+      activeMonthEl = mEl;
+    }
+    if (wEl && wEl.textContent) {
+      wEl.classList.add('is-axis-active');
+      activeWeekdayEl = wEl;
+    }
   }
 
   function render(cal) {
@@ -304,6 +334,7 @@
     grid.appendChild(frag);
 
     // Month labels: position above first week containing day 1 of each month (skip partial first month)
+    monthByKey = {};
     if (monthsContainer) {
       monthsContainer.innerHTML = '';
       var lastCol = -10;
@@ -328,6 +359,7 @@
             mSpan.textContent = mName;
             mSpan.style.gridColumnStart = col + 1;
             monthsContainer.appendChild(mSpan);
+            monthByKey[firstDayOfMonth.date.slice(0, 7)] = mSpan;
             lastCol = col;
           }
         }
@@ -486,6 +518,7 @@
     }
 
     showTooltip(i, true);
+    setCrosshair(days[i]);
     live.textContent = tooltipText(days[i]);
   }
 
@@ -501,6 +534,7 @@
       var cell = e.target.closest('.contrib-cell');
       if (!cell || !grid.contains(cell)) return;
       var idx = Number(cell.getAttribute('data-i'));
+      setCrosshair(days[idx]);
       if (e.pointerType === 'touch') {
         showTooltip(idx, isTipWarm());
       } else {
@@ -515,13 +549,18 @@
       clearTipTimer();
       if (document.activeElement === grid && active >= 0 && grid.matches(':focus-visible')) {
         showTooltip(active, true);
+        setCrosshair(days[active]);
       } else {
         hideTooltip();
+        clearCrosshair();
       }
     });
 
     document.addEventListener('pointerdown', function (e) {
-      if (!grid.contains(e.target)) hideTooltip();
+      if (!grid.contains(e.target)) {
+        hideTooltip();
+        clearCrosshair();
+      }
       if (pinnedLevel !== null && !e.target.closest('.contrib-swatches')) {
         pinnedLevel = null;
         root.removeAttribute('data-filter-level');
@@ -547,6 +586,7 @@
     grid.addEventListener('blur', function () {
       clearActive();
       hideTooltip();
+      clearCrosshair();
     });
 
     grid.addEventListener('keydown', function (e) {
@@ -562,7 +602,7 @@
         case 'Home':       next = 0; break;
         case 'End':        next = days.length - 1; break;
         case 'Enter':      openDay(d); return;
-        case 'Escape':     hideTooltip(); return;
+        case 'Escape':     hideTooltip(); clearCrosshair(); return;
         default: return;
       }
 
@@ -576,6 +616,7 @@
       var lvl = swatch.getAttribute('data-level');
       function startFilter() {
         clearEntering();
+        clearCrosshair();
         root.setAttribute('data-filter-level', lvl);
         showLevelReadout(Number(lvl));
       }
@@ -590,6 +631,7 @@
       }
       function togglePin() {
         clearEntering();
+        clearCrosshair();
         if (pinnedLevel === lvl) {
           pinnedLevel = null;
           root.removeAttribute('data-filter-level');

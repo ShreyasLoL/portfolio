@@ -2446,7 +2446,11 @@ a.minor-row:active {
   user-select: none;
 }
 
-.contrib-month { grid-row: 1; white-space: nowrap; }
+.contrib-month {
+  grid-row: 1;
+  white-space: nowrap;
+  transition: color var(--dur-hover) var(--ease);
+}
 
 .contrib-body {
   position: relative;
@@ -2475,6 +2479,12 @@ a.minor-row:active {
   justify-content: flex-start;
   padding-right: 8px;
   height: var(--cg-cell);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.contrib-month.is-axis-active,
+.contrib-weekday.is-axis-active {
+  color: var(--color-text);
 }
 
 .contrib-scroll:not(.is-fit) .contrib-weekdays,
