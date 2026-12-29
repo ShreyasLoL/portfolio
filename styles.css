@@ -196,11 +196,21 @@ body {
 @keyframes ambient-breathe {
   0% {
     opacity: 0.80;
-    transform: scale(1);
+@property --mx {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
+@property --my {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
   }
   100% {
     opacity: 1;
-    transform: scale(1.032);
   }
 }
 
@@ -286,7 +296,6 @@ button,
   color: var(--color-bg);
   background-color: var(--color-text);
   transform: translateY(-200%);
-  transition: transform var(--dur-hover) var(--ease);
 }
 
 .skip-link:focus-visible {
@@ -1032,10 +1041,6 @@ html.is-scrolled .topbar::before {
   opacity: 1;
 }
 
-.avatar img.avatar-fallback {
-  display: none;
-}
-
 .site-main {
   width: 100%;
 }
@@ -1111,12 +1116,6 @@ html.is-scrolled .topbar::before {
   );
 }
 
-.divider {
-  width: 100%;
-  border: 0;
-  border-top: 1px solid var(--color-divider);
-}
-
 /* ============================================================
    Work bento grid & monograph sheet
    ============================================================ */
@@ -1149,7 +1148,6 @@ html.is-sheet-open body {
   background-color: var(--color-bg);
   transition: border-color var(--dur-hover) var(--ease),
               transform var(--dur-hover) var(--ease),
-              box-shadow var(--dur-hover) var(--ease),
               scale var(--dur-press) var(--ease);
 }
 
@@ -2070,14 +2068,6 @@ a.minor-row:active {
   display: block;
 }
 
-.js .connect-link.reveal.visible {
-  transition: opacity var(--dur-reveal) var(--ease) var(--reveal-delay),
-              translate var(--dur-reveal) var(--ease) var(--reveal-delay),
-              color var(--dur-hover) var(--ease),
-              transform var(--dur-hover) var(--ease),
-              scale var(--dur-press) var(--ease);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .connect-link:hover {
     color: var(--color-accent);
@@ -2120,7 +2110,6 @@ a.minor-row:active {
   transition: color var(--dur-hover) var(--ease),
               border-color var(--dur-hover) var(--ease),
               background-color var(--dur-hover) var(--ease),
-              transform var(--dur-press) var(--ease),
               scale var(--dur-press) var(--ease);
 }
 
@@ -2776,7 +2765,6 @@ a.minor-row:active {
   .contrib-grid .contrib-cell,
   .contrib-tooltip,
   .connect-link,
-  .js .connect-link.reveal.visible,
   .email-menu,
   .email-menu-item,
   .email-menu-hint,
@@ -2797,7 +2785,8 @@ a.minor-row:active {
 
   .js .topbar-name,
   .js.is-past-hero .topbar-name,
-  .contrib-tooltip {
+  .contrib-tooltip,
+  .contrib-tooltip.is-below {
     translate: none;
   }
 
@@ -2827,9 +2816,7 @@ a.minor-row:active {
   .email-menu,
   .email-menu-item:active,
   .minor-row:hover,
-  .minor-row:focus-visible,
-  .proof-row:hover,
-  .proof-row:has(:focus-visible) {
+  .proof-row:hover {
     transform: none;
   }
 
@@ -2842,7 +2829,8 @@ a.minor-row:active {
   }
 
   .contrib-grid .contrib-cell,
-  .contrib.is-visible .contrib-grid .contrib-cell {
+  .contrib.is-visible .contrib-grid .contrib-cell,
+  .contrib.is-entering .contrib-grid .contrib-cell {
     opacity: 1;
     transition-delay: 0s;
   }
@@ -2862,4 +2850,9 @@ a.minor-row:active {
     transform: none;
   }
 }
+
+  .hero-actions .connect-link:active,
+  .bento-card:hover .lob-bar {
+    transform: scaleX(var(--d, 0.5)) !important;
+  }
 
