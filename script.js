@@ -470,7 +470,8 @@
       lastTrigger = null;
     }
 
-    function stepSheet(delta) {
+    function stepSheet(delta, opts) {
+      opts = opts || {};
       if (!cards.length || currentIndex < 0) return;
       var next = (currentIndex + delta + cards.length) % cards.length;
       if (sheetContentAnim) {
@@ -478,14 +479,15 @@
         sheetContentAnim = null;
       }
       renderSheet(next);
-      if (!prefersReducedMotion.matches && contentEl && contentEl.animate) {
-        var shift = delta > 0 ? 14 : -14;
+      if (!opts.instant && !prefersReducedMotion.matches && contentEl && contentEl.animate) {
+        var shift = delta > 0 ? 10 : -10;
+        var ease = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
         sheetContentAnim = contentEl.animate(
           [
-            { opacity: 0.2, transform: 'translate3d(' + shift + 'px, 0, 0)' },
+            { opacity: 0.45, transform: 'translate3d(' + shift + 'px, 0, 0)' },
             { opacity: 1, transform: 'translate3d(0, 0, 0)' }
           ],
-          { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          { duration: 160, easing: ease }
         );
       }
       var slug = cards[next].getAttribute('data-slug');
@@ -541,12 +543,12 @@
       }
       if (event.key === 'ArrowRight') {
         event.preventDefault();
-        stepSheet(1);
+        stepSheet(1, { instant: true });
         return;
       }
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        stepSheet(-1);
+        stepSheet(-1, { instant: true });
         return;
       }
       if (event.key === 'Tab' && panelEl) {
@@ -1135,6 +1137,7 @@ window.highlightRepo = function highlightRepo(repo) {
   var defaultCopyHint = copyHint ? copyHint.textContent : 'copy';
   var resetTimer = 0;
   var closeTimer = 0;
+  var instantRaf = 0;
 
   if (email) {
     var encoded = encodeURIComponent(email);
@@ -1151,26 +1154,52 @@ window.highlightRepo = function highlightRepo(repo) {
     return menu.classList.contains('is-open');
   }
 
-  function openMenu(focusFirst) {
+  function clearInstant() {
+    if (instantRaf) {
+      window.cancelAnimationFrame(instantRaf);
+      instantRaf = 0;
+    }
+    menu.classList.remove('is-instant');
+  }
+
+  function finishInstant() {
+    void menu.offsetWidth;
+    instantRaf = window.requestAnimationFrame(function () {
+      instantRaf = 0;
+      menu.classList.remove('is-instant');
+    });
+  }
+
+  function openMenu(focusFirst, instant) {
     window.clearTimeout(closeTimer);
+    clearInstant();
+    if (instant) {
+      menu.classList.add('is-instant');
+    }
     wrap.classList.add('is-open');
     menu.classList.add('is-open');
     trigger.setAttribute('aria-expanded', 'true');
     menu.setAttribute('aria-hidden', 'false');
     menu.inert = false;
+    if (instant) finishInstant();
     if (focusFirst && items.length) {
       items[0].focus();
     }
   }
 
-  function closeMenu(restoreFocus) {
+  function closeMenu(restoreFocus, instant) {
     window.clearTimeout(closeTimer);
     if (!isOpen()) return;
+    clearInstant();
+    if (instant) {
+      menu.classList.add('is-instant');
+    }
     wrap.classList.remove('is-open');
     menu.classList.remove('is-open');
     trigger.setAttribute('aria-expanded', 'false');
     menu.setAttribute('aria-hidden', 'true');
     menu.inert = true;
+    if (instant) finishInstant();
     if (restoreFocus) {
       trigger.focus();
     }
@@ -1221,7 +1250,7 @@ window.highlightRepo = function highlightRepo(repo) {
   trigger.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      openMenu(true);
+      openMenu(true, true);
     }
   });
 
@@ -1275,7 +1304,7 @@ window.highlightRepo = function highlightRepo(repo) {
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && isOpen()) {
       e.preventDefault();
-      closeMenu(true);
+      closeMenu(true, true);
     }
   });
 })();
