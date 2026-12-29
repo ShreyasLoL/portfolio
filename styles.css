@@ -2118,10 +2118,10 @@ a.minor-row:active {
   --cg-label-w: 32px;
   --cg-cols: 53;
   --cg-l0: #E3E2DD;
-  --cg-l1: #9be9a8;
-  --cg-l2: #40c463;
-  --cg-l3: #30a14e;
-  --cg-l4: #216e39;
+  --cg-l1: #A3E0AE;
+  --cg-l2: #4CBE6B;
+  --cg-l3: #2D9A4C;
+  --cg-l4: #1E6B36;
   --cg-cell-border: rgba(27, 31, 35, 0.06);
   position: relative;
   margin-top: 56px;
@@ -2149,10 +2149,10 @@ a.minor-row:active {
 
 :root[data-theme="light"] .contrib {
   --cg-l0: #E3E2DD;
-  --cg-l1: #9be9a8;
-  --cg-l2: #40c463;
-  --cg-l3: #30a14e;
-  --cg-l4: #216e39;
+  --cg-l1: #A3E0AE;
+  --cg-l2: #4CBE6B;
+  --cg-l3: #2D9A4C;
+  --cg-l4: #1E6B36;
   --cg-cell-border: rgba(27, 31, 35, 0.06);
 }
 
