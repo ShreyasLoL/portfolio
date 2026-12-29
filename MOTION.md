@@ -7,21 +7,35 @@ Companion to DESIGN.md. DESIGN.md wins on conflict. Rules here are distilled fro
 ## 1. Tokens (add to `:root`, use everywhere)
 
 ```css
---ease: cubic-bezier(0.22, 1, 0.36, 1);
+--ease: cubic-bezier(0.22, 1, 0.36, 1); /* default; tightened at 120/144/240Hz */
 --ease-theme: cubic-bezier(0.37, 0, 0.63, 1); /* ambient breathing only */
 --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* smooth iOS-like sheet curve */
---dur-press: 120ms;          /* press / active feedback */
---dur-hover: 200ms;          /* hover, color, small shifts */
---dur-reveal: 300ms;         /* entrance */
---dur-theme: 600ms;          /* theme switch & derived toggle morph */
---dur-sheet-open: 320ms;     /* desktop sheet open */
---dur-sheet-close: 180ms;    /* desktop sheet close */
---dur-menu-open: 160ms;      /* email popover open */
---dur-menu-close: 120ms;     /* email popover close */
---dur-tooltip-open: 125ms;   /* contribution tooltip open */
---dur-tooltip-close: 100ms;  /* contribution tooltip close */
+--motion-scale: 1;           /* set passively by display Hz detector */
+--dur-press: calc(120ms * var(--motion-scale, 1));         /* press / active feedback */
+--dur-hover: calc(200ms * var(--motion-scale, 1));         /* hover, color, small shifts */
+--dur-reveal: calc(300ms * var(--motion-scale, 1));        /* entrance */
+--dur-theme: calc(600ms * var(--motion-scale, 1));         /* theme switch & derived toggle morph */
+--dur-sheet-open: calc(320ms * var(--motion-scale, 1));    /* desktop sheet open */
+--dur-sheet-close: calc(180ms * var(--motion-scale, 1));   /* desktop sheet close */
+--dur-menu-open: calc(160ms * var(--motion-scale, 1));     /* email popover open */
+--dur-menu-close: calc(120ms * var(--motion-scale, 1));    /* email popover close */
+--dur-tooltip-open: calc(125ms * var(--motion-scale, 1));  /* contribution tooltip open */
+--dur-tooltip-close: calc(100ms * var(--motion-scale, 1)); /* contribution tooltip close */
 --stagger: 40ms;             /* per item, max 4 items */
 ```
+
+Adaptive refresh-rate tiers (`script.js` samples 22 consecutive `rAF` deltas after first paint, filters `<2ms` / `>50ms` outliers, takes a trimmed median dropping lowest/highest ~20%, sets `data-hz`, `data-hz-tier`, `--motion-scale`, and `window.__displayHz`, and stops `rAF` once measured; skipped under `prefers-reduced-motion`; re-samples on debounced `resize` `500ms`, `dppx` change, or returning visible if incomplete):
+
+| Tier | Measured Hz | `--motion-scale` | `--ease` / degradation |
+|---|---|---|---|
+| `low` (`30`) | `<= 48` | `0.80` | Disables `.ambient-field` breathing; drops `backdrop-filter` to semi-opaque fallbacks |
+| `60` | `<= 70` | `0.94` | Default `--ease` (`cubic-bezier(0.22, 1, 0.36, 1)`) |
+| `90` | `<= 105` | `1.00` | Default `--ease` |
+| `120` | `<= 134` | `1.06` | `cubic-bezier(0.18, 1, 0.32, 1)` |
+| `144` | `<= 190` | `1.10` | `cubic-bezier(0.16, 1, 0.30, 1)` |
+| `240` | `> 190` | `1.14` | `cubic-bezier(0.15, 1, 0.28, 1)` |
+
+WAAPI durations (`600ms` theme reveal, `160ms` button `stepSheet`) multiply by `getMotionScale()`.
 
 Rule: no raw `ease` keywords in components. Use motion tokens (intentional choreography exceptions like the hero load wave and mobile sheet durations are documented in `DESIGN.md`).
 
@@ -43,8 +57,9 @@ Rule: no raw `ease` keywords in components. Use motion tokens (intentional chore
 4. **Interruptible by default.** Use transitions, not keyframes, for hover and press, so reversing mid-motion eases back instead of snapping.
 5. **Font loading without shift.** Preload Newsreader 400/500, Newsreader italic, and JetBrains Mono, with metric-matched fallback `@font-face` rules (`size-adjust` / `ascent-override`) so swap does not move the layout.
 6. **Scroll feel.** Native only: `scroll-behavior: smooth`, `scroll-margin-top`, `overscroll-behavior-y: none` on `html.is-sheet-open`. No scroll-hijack libraries.
-7. **Bento pointer spotlight.** Non-inheriting `@property --mx`/`--my` (`<length-percentage>`) drive a rAF-throttled fine-pointer radial sheen on `.bento-media::before` without triggering descendant style recalc. Off on touch and reduced motion.
-8. **Reveal on route change** (later, when more pages exist): View Transitions for navigation, same 300ms and `--ease`.
+7. **Bento pointer spotlight.** Non-inheriting `@property --mx`/`--my` (`<length-percentage>`) drive a `320px`, `9%` accent radial sheen on `.bento-media::before` via frame-rate-independent exponential lerp (`alpha = 1 - Math.exp(-18 * dtSec)`, `dtSec` clamped `0..0.05`). Snaps on first `pointerenter` (no fly-in from `0,0`) and stops `rAF` automatically once within `0.25px` of target (zero idle CPU). Off on touch and reduced motion.
+8. **Backhand-subtle hover restraint.** Keep fine-pointer lifts whisper-quiet: bento media `translateY(-1px)` + image `scale(1.008)`, Minor/Proof rows `translateX(1.5px)`, button/link arrows `1.5px`, theme toggle `scale(1.04)`, and zero vertical jump on masthead Connect icons (tactile feedback lives on `:active { scale: 0.95; }`).
+9. **Reveal on route change** (later, when more pages exist): View Transitions for navigation, same 300ms and `--ease`.
 
 ## 4. Frequency gate
 
@@ -54,7 +69,7 @@ Animate in proportion to how rarely it happens. Theme switch: rare, so 600ms and
 
 - Animate only `transform`, `opacity`, `clip-path`. Color may transition for hover/active only (never animate `box-shadow`).
 - Register animated custom properties with `@property { inherits: false; }` (e.g., `--mx`, `--my`) to avoid per-frame descendant style recalc.
-- `backdrop-filter` is limited to `.topbar::before` (`12px` masked progressive blur) and `.project-sheet-backdrop` (`4px`), with opaque `--color-bg` fallbacks under `prefers-reduced-transparency: reduce` and `prefers-contrast: more`.
+- `backdrop-filter` is limited to `.topbar::before` (`12px` masked progressive blur) and `.project-sheet-backdrop` (`4px`), with opaque `--color-bg` fallbacks under `prefers-reduced-transparency: reduce` and `prefers-contrast: more`, and semi-opaque fallbacks under `:root[data-hz-tier="low"]`.
 - `will-change` only during an active animation, removed after. Never permanent.
 - No `transition: all`.
 - Layout-shifting properties (`width`, `height`, `top`, `margin`) are never animated.
@@ -74,7 +89,7 @@ Animate in proportion to how rarely it happens. Theme switch: rare, so 600ms and
 - Durations over 300ms outside the theme switch
 - Different easing curves in different components
 
-Exemptions (per DESIGN.md): the hero load entrance (115ms max delay, finishes in 395ms), the GitHub contribution heatmap's one-shot diagonal opacity wave (`.contrib.is-entering`, 8ms step across the grid), and the subliminal 14s dark-mode `.ambient-field` opacity-only breathing cycle (`opacity: 0.80 ↔ 1`, no `scale`, disabled in light mode and reduced motion).
+Exemptions (per DESIGN.md): the hero load entrance (115ms max delay, finishes in 395ms), the GitHub contribution heatmap's one-shot diagonal opacity wave (`.contrib.is-entering`, 8ms step across the grid), and the subliminal 14s dark-mode `.ambient-field` opacity-only breathing cycle (`opacity: 0.80 ↔ 1`, no `scale`, disabled in light mode, low-Hz tier, and reduced motion).
 
 ## 8. Review pass (run before every commit that touches motion)
 
