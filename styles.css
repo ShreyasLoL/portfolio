@@ -105,19 +105,20 @@
   --leading-body: 1.6;
 
   /* ---- Motion ---- */
+  --motion-scale: 1;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-theme: cubic-bezier(0.37, 0, 0.63, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-  --dur-press: 120ms;
-  --dur-hover: 200ms;
-  --dur-reveal: 300ms;
-  --dur-theme: 600ms;
-  --dur-sheet-open: 320ms;
-  --dur-sheet-close: 180ms;
-  --dur-menu-open: 160ms;
-  --dur-menu-close: 120ms;
-  --dur-tooltip-open: 125ms;
-  --dur-tooltip-close: 100ms;
+  --dur-press: calc(120ms * var(--motion-scale, 1));
+  --dur-hover: calc(200ms * var(--motion-scale, 1));
+  --dur-reveal: calc(300ms * var(--motion-scale, 1));
+  --dur-theme: calc(600ms * var(--motion-scale, 1));
+  --dur-sheet-open: calc(320ms * var(--motion-scale, 1));
+  --dur-sheet-close: calc(180ms * var(--motion-scale, 1));
+  --dur-menu-open: calc(160ms * var(--motion-scale, 1));
+  --dur-menu-close: calc(120ms * var(--motion-scale, 1));
+  --dur-tooltip-open: calc(125ms * var(--motion-scale, 1));
+  --dur-tooltip-close: calc(100ms * var(--motion-scale, 1));
   --stagger: 40ms;
 
   /* ---- Light palette (default) ---- */
@@ -159,6 +160,19 @@
   --color-text: #111110;
   --color-accent: #8C154B;
   color-scheme: light;
+}
+
+/* ---- Adaptive refresh-rate easing tiers ---- */
+:root[data-hz-tier="120"] {
+  --ease: cubic-bezier(0.18, 1, 0.32, 1);
+}
+
+:root[data-hz-tier="144"] {
+  --ease: cubic-bezier(0.16, 1, 0.30, 1);
+}
+
+:root[data-hz-tier="240"] {
+  --ease: cubic-bezier(0.15, 1, 0.28, 1);
 }
 
 /* ============================================================
@@ -2862,9 +2876,52 @@ a.minor-row:active {
   }
 }
 
+:root[data-hz-tier="low"] .ambient-field,
+:root[data-hz-tier="low"][data-theme="dark"] .ambient-field {
+  animation: none;
+  opacity: 1;
+}
+
+:root[data-hz-tier="low"] .topbar::before {
+  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-hz-tier="low"][data-theme="dark"] .topbar::before {
+  background: rgba(10, 10, 11, 0.92);
+}
+
+:root[data-hz-tier="low"] .project-sheet-backdrop {
+  background-color: color-mix(in srgb, var(--color-bg) 94%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-hz-tier="low"][data-theme="dark"] .project-sheet-backdrop {
+  background-color: rgba(10, 10, 11, 0.92);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-hz-tier="low"]:not([data-theme="light"]) .ambient-field {
+    animation: none;
+    opacity: 1;
+  }
+
+  :root[data-hz-tier="low"]:not([data-theme="light"]) .topbar::before {
+    background: rgba(10, 10, 11, 0.92);
+  }
+
+  :root[data-hz-tier="low"]:not([data-theme="light"]) .project-sheet-backdrop {
+    background-color: rgba(10, 10, 11, 0.92);
+  }
+}
+
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .topbar::before,
-  :root[data-theme="dark"] .topbar::before {
+  :root[data-theme="dark"] .topbar::before,
+  :root[data-hz-tier="low"] .topbar::before,
+  :root[data-hz-tier="low"][data-theme="dark"] .topbar::before {
     background: var(--color-bg);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -2872,7 +2929,9 @@ a.minor-row:active {
     mask-image: none;
   }
 
-  .project-sheet-backdrop {
+  .project-sheet-backdrop,
+  :root[data-hz-tier="low"] .project-sheet-backdrop,
+  :root[data-hz-tier="low"][data-theme="dark"] .project-sheet-backdrop {
     background-color: var(--color-bg);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -2881,12 +2940,17 @@ a.minor-row:active {
 
 @media (prefers-color-scheme: dark) and (prefers-reduced-transparency: reduce),
        (prefers-color-scheme: dark) and (prefers-contrast: more) {
-  :root:not([data-theme="light"]) .topbar::before {
+  :root:not([data-theme="light"]) .topbar::before,
+  :root[data-hz-tier="low"]:not([data-theme="light"]) .topbar::before {
     background: var(--color-bg);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+
+  :root[data-hz-tier="low"]:not([data-theme="light"]) .project-sheet-backdrop {
+    background-color: var(--color-bg);
   }
 }
 
