@@ -6,8 +6,7 @@ Replace the marked text or empty URL fields in place. The redacted tabs and with
 
 Card 01 (`TeneT`):
 
-- Live site URL: empty `data-url` on `.bento-media` and `[site]` `.work-link` inside `.bento-detail`
-- Writeup note (`Details and live link going up once the writeup is finished.`): replace once the public README / writeup is ready
+- Optional live site URL: empty `data-url` on `.bento-media` and `[site]` `.work-link` inside `.bento-detail` (writeup placeholder sentence removed)
 
 Card 02 (`Basalt`):
 
