@@ -25,5 +25,4 @@ Card 04 (Redacted):
 
 CyberX:
 
-- Metadata after the supplied `2026 · RNSIT`: `type · status`
-- Result `[redacted]` is intentional, not a placeholder.
+- Result `[redacted]` is intentional, not a placeholder (no placeholder metadata left live).
