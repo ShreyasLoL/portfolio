@@ -248,8 +248,8 @@ function getMotionScale() {
 
   /* ---- Self-hosted button-sounds sprites for theme switch ---- */
   var SOUND_URLS = {
-    light: 'assets/sounds/synth-on.mp3',
-    dark: 'assets/sounds/synth-off.mp3'
+    light: '/assets/sounds/synth-on.mp3',
+    dark: '/assets/sounds/synth-off.mp3'
   };
   var SOUND_VOLUME = 0.45;
   var SAMPLE_COUNT = 8;
