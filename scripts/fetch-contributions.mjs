@@ -100,10 +100,11 @@ writeFileSync(
 
 const indexPath = join(root, 'index.html');
 const indexHtml = readFileSync(indexPath, 'utf8');
-const label = `${totalContributions.toLocaleString('en-US')} ${totalContributions === 1 ? 'contribution' : 'contributions'} in the last year`;
+const formattedTotal = totalContributions.toLocaleString('en-US');
+const unit = totalContributions === 1 ? 'contribution' : 'contributions';
 const updatedHtml = indexHtml.replace(
-  /<span class="contrib-total">[^<]*<\/span>/,
-  `<span class="contrib-total">${label}</span>`
+  /<span class="contrib-total">(?:<span class="contrib-total-num">[^<]*<\/span>[^<]*|[^<]*)<\/span>/,
+  `<span class="contrib-total"><span class="contrib-total-num">${formattedTotal}</span> ${unit} in the last year</span>`
 );
 if (updatedHtml !== indexHtml) {
   writeFileSync(indexPath, updatedHtml, 'utf8');
